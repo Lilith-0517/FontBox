@@ -1,0 +1,296 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1201DC21E354A7BADFC7AF20 /* FontBoxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5282FB93F45B1B2962DCC049 /* FontBoxApp.swift */; };
+		A4C8A40655E2B08A70880A96 /* FontTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E26FF66798A484D1BE767D3 /* FontTarget.swift */; };
+		1E6F40BC6B833D6F827B9E42 /* FontInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EF05B500C428F15BE39A8A0 /* FontInspector.swift */; };
+		2A2EA5C0BAD4A37D157C03DC /* FontZipExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78516F782A3A4EBAED111889 /* FontZipExtractor.swift */; };
+		EE1045287CAB0B43EA068B96 /* FontBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5BC9C61023201F9E47384F /* FontBackend.swift */; };
+		D4EB65A622CA66D589032238 /* FontPackStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */; };
+		7DBD2ECAE06051DC7F603F59 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E04DA8858069C25D2E4E05C /* RootView.swift */; };
+		EBA274A2CE32512CD8E3E35D /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */; };
+		FAE81A86D5887807FD626127 /* PackDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0066C2CF7857959BF94748CC /* PackDetailView.swift */; };
+		88A7765D405E19626CA2E765 /* TargetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 803CE0061C45D52416B25157 /* TargetsView.swift */; };
+		22E8FD1D19E801164BF45044 /* LogConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447FF243BCE5D20FD04127F /* LogConsoleView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		639E9A1E23B6DE7436C745F4 /* FontBox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FontBox.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD3F17D58134F1FA7D3F873B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5282FB93F45B1B2962DCC049 /* FontBoxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBoxApp.swift"; sourceTree = "<group>"; };
+		0E26FF66798A484D1BE767D3 /* FontTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontTarget.swift"; sourceTree = "<group>"; };
+		8EF05B500C428F15BE39A8A0 /* FontInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontInspector.swift"; sourceTree = "<group>"; };
+		78516F782A3A4EBAED111889 /* FontZipExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontZipExtractor.swift"; sourceTree = "<group>"; };
+		2B5BC9C61023201F9E47384F /* FontBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBackend.swift"; sourceTree = "<group>"; };
+		5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontPackStore.swift"; sourceTree = "<group>"; };
+		3E04DA8858069C25D2E4E05C /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
+		E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryView.swift"; sourceTree = "<group>"; };
+		0066C2CF7857959BF94748CC /* PackDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PackDetailView.swift"; sourceTree = "<group>"; };
+		803CE0061C45D52416B25157 /* TargetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TargetsView.swift"; sourceTree = "<group>"; };
+		8447FF243BCE5D20FD04127F /* LogConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LogConsoleView.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CF5BDB0BEAFE176F9629192A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		ADCF10F76EBF2A74473E9DC4 = {
+			isa = PBXGroup;
+			children = (
+				1F4464F9518C81D0BB2E4A99 /* FontBox */,
+				5619E268CFFE28118C19FC6A /* Config */,
+				00C45FD35CB0F9C5F764F070 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		00C45FD35CB0F9C5F764F070 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				639E9A1E23B6DE7436C745F4 /* FontBox.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5619E268CFFE28118C19FC6A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				DD3F17D58134F1FA7D3F873B /* Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		1F4464F9518C81D0BB2E4A99 /* FontBox */ = {
+			isa = PBXGroup;
+			children = (
+				5282FB93F45B1B2962DCC049 /* FontBoxApp.swift */,
+				410188F9DC6E499FEC68BCF6 /* Core */,
+				58492F208780FA5EF3807E8F /* Views */,
+			);
+			path = FontBox;
+			sourceTree = "<group>";
+		};
+		410188F9DC6E499FEC68BCF6 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				0E26FF66798A484D1BE767D3 /* FontTarget.swift */,
+				8EF05B500C428F15BE39A8A0 /* FontInspector.swift */,
+				78516F782A3A4EBAED111889 /* FontZipExtractor.swift */,
+				2B5BC9C61023201F9E47384F /* FontBackend.swift */,
+				5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		58492F208780FA5EF3807E8F /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				3E04DA8858069C25D2E4E05C /* RootView.swift */,
+				E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */,
+				0066C2CF7857959BF94748CC /* PackDetailView.swift */,
+				803CE0061C45D52416B25157 /* TargetsView.swift */,
+				8447FF243BCE5D20FD04127F /* LogConsoleView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1A5C838EF8A112AC94C1B470 /* FontBox */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "FontBox" */;
+			buildPhases = (
+				1CDF2F71A52B082132B04DFF /* Sources */,
+				CF5BDB0BEAFE176F9629192A /* Frameworks */,
+				C02F1309AF4906C92F1EAD44 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FontBox;
+			productName = FontBox;
+			productReference = 639E9A1E23B6DE7436C745F4 /* FontBox.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1A2742F8CA69BA6AAD8C3D28 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "FontBox" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				en,
+				Base,
+			);
+			mainGroup = ADCF10F76EBF2A74473E9DC4;
+			productRefGroup = 00C45FD35CB0F9C5F764F070 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1A5C838EF8A112AC94C1B470 /* FontBox */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C02F1309AF4906C92F1EAD44 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1CDF2F71A52B082132B04DFF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1201DC21E354A7BADFC7AF20 /* FontBoxApp.swift in Sources */,
+				A4C8A40655E2B08A70880A96 /* FontTarget.swift in Sources */,
+				1E6F40BC6B833D6F827B9E42 /* FontInspector.swift in Sources */,
+				2A2EA5C0BAD4A37D157C03DC /* FontZipExtractor.swift in Sources */,
+				EE1045287CAB0B43EA068B96 /* FontBackend.swift in Sources */,
+				D4EB65A622CA66D589032238 /* FontPackStore.swift in Sources */,
+				7DBD2ECAE06051DC7F603F59 /* RootView.swift in Sources */,
+				EBA274A2CE32512CD8E3E35D /* LibraryView.swift in Sources */,
+				FAE81A86D5887807FD626127 /* PackDetailView.swift in Sources */,
+				88A7765D405E19626CA2E765 /* TargetsView.swift in Sources */,
+				22E8FD1D19E801164BF45044 /* LogConsoleView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		855D4B0C75ECD556474FD8F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4E74312DBBD620AE1CB5D771 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		112DB64EE5DD2663C7F9CA6C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lilith.fontbox;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1DD7FB0A527F4C0E67C68D57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lilith.fontbox;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "FontBox" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				855D4B0C75ECD556474FD8F5 /* Debug */,
+				4E74312DBBD620AE1CB5D771 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "FontBox" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				112DB64EE5DD2663C7F9CA6C /* Debug */,
+				1DD7FB0A527F4C0E67C68D57 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1A2742F8CA69BA6AAD8C3D28 /* Project object */;
+}

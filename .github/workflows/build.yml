@@ -1,0 +1,52 @@
+name: Build FontBox IPA
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Xcode environment
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build unsigned/ad-hoc FontBox IPA
+        run: |
+          chmod +x scripts/build_ipa.sh scripts/generate_xcodeproj.py
+          ./scripts/build_ipa.sh
+          shasum -a 256 build/FontBox.ipa > build/FontBox.ipa.sha256
+
+      - name: Upload FontBox IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FontBox-ipa
+          path: |
+            build/FontBox.ipa
+            build/FontBox.ipa.sha256
+            build/xcodebuild.log
+          retention-days: 30
+
+      - name: Publish Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        permissions:
+          contents: write
+        with:
+          files: |
+            build/FontBox.ipa
+            build/FontBox.ipa.sha256
