@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
-"""Generate a clean, deterministic FontBox.xcodeproj without external tools."""
+"""Generate a clean, deterministic FontBox.xcodeproj without external tools.
+
+Sources: FontBox SwiftUI shell + LaraFontBackend + vendored lara-f2 core
+(Vendor/lara-core, Eld3rly v2.0.4-build124). Binary payloads (.hwx ANE
+templates, libxpf.dylib, AppIcon PNG) are stored base64 in the repo and
+decoded by scripts/decode_vendor_binaries.py before this runs (build_ipa.sh
+does both); if a decoded file is missing we still list it so the project
+shape stays stable and the build fails loudly instead of silently.
+"""
 
 import hashlib
-import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJ_DIR = ROOT / "FontBox.xcodeproj"
+
+MARKETING_VERSION = "1.1.0"
+CURRENT_PROJECT_VERSION = "2"
 
 SWIFT_FILES = [
     "FontBox/FontBoxApp.swift",
@@ -14,15 +24,45 @@ SWIFT_FILES = [
     "FontBox/Core/FontInspector.swift",
     "FontBox/Core/FontZipExtractor.swift",
     "FontBox/Core/FontBackend.swift",
+    "FontBox/Core/LaraFontBackend.swift",
     "FontBox/Core/FontPackStore.swift",
     "FontBox/Views/RootView.swift",
     "FontBox/Views/LibraryView.swift",
     "FontBox/Views/PackDetailView.swift",
     "FontBox/Views/TargetsView.swift",
     "FontBox/Views/LogConsoleView.swift",
+    "Vendor/lara-core/RemoteProfileUpdater.swift",
+    "Vendor/lara-core/SceneResume.swift",
+    "Vendor/lara-core/RespringView.swift",
 ]
 
+VENDOR_DIR = ROOT / "Vendor/lara-core/kexploit"
+OBJC_FILES = sorted(
+    str(p.relative_to(ROOT))
+    for p in VENDOR_DIR.rglob("*")
+    if p.suffix in (".m", ".c")
+)
+HWX_FILES = sorted(
+    str(p.relative_to(ROOT))[:-4]  # strip .b64
+    for p in VENDOR_DIR.rglob("*.hwx.b64")
+)
+RESOURCE_FILES = HWX_FILES + ["FontBox/Assets.xcassets"]
+EMBED_FILES = ["Vendor/lara-core/lib/libxpf.dylib"]
 INFO_PLIST = "Config/Info.plist"
+ENTITLEMENTS = "Config/FontBox.entitlements"
+BRIDGING_HEADER = "FontBox/FontBox-Bridging-Header.h"
+
+FILE_TYPES = {
+    ".swift": "sourcecode.swift",
+    ".m": "sourcecode.c.objc",
+    ".c": "sourcecode.c.c",
+    ".h": "sourcecode.c.h",
+    ".hwx": "file",
+    ".dylib": "compiled.mach-o.dylib",
+    ".xcassets": "folder.assetcatalog",
+    ".plist": "text.plist.xml",
+    ".entitlements": "text.plist.entitlements",
+}
 
 
 def uid(seed: str) -> str:
@@ -30,35 +70,41 @@ def uid(seed: str) -> str:
 
 
 def generate() -> str:
-    project_id = uid("project:FontBox")
-    main_group_id = uid("group:main")
-    products_group_id = uid("group:products")
-    sources_group_id = uid("group:FontBox")
-    core_group_id = uid("group:Core")
-    views_group_id = uid("group:Views")
-    config_group_id = uid("group:Config")
-
-    app_product_id = uid("product:FontBox.app")
-    target_id = uid("target:FontBox")
+    ids = {name: uid(f"{kind}:{name}") for kind, name in [
+        ("project", "FontBox"), ("group", "main"), ("group", "products"),
+        ("group", "FontBox"), ("group", "Core"), ("group", "Views"),
+        ("group", "Config"), ("group", "Vendor"),
+        ("product", "FontBox.app"), ("target", "FontBox"),
+        ("phase", "sources"), ("phase", "frameworks"), ("phase", "resources"),
+        ("phase", "embed"),
+        ("cfglist", "project"), ("cfg", "project:Debug"), ("cfg", "project:Release"),
+        ("cfglist", "target"), ("cfg", "target:Debug"), ("cfg", "target:Release"),
+    ]}
+    project_id = ids["FontBox"] if False else uid("project:FontBox")
+    main_group_id, products_group_id = uid("group:main"), uid("group:products")
+    sources_group_id, core_group_id = uid("group:FontBox"), uid("group:Core")
+    views_group_id, config_group_id = uid("group:Views"), uid("group:Config")
+    vendor_group_id = uid("group:Vendor")
+    app_product_id, target_id = uid("product:FontBox.app"), uid("target:FontBox")
     sources_phase_id = uid("phase:sources")
     frameworks_phase_id = uid("phase:frameworks")
     resources_phase_id = uid("phase:resources")
-
+    embed_phase_id = uid("phase:embed")
     proj_cfg_list_id = uid("cfglist:project")
-    proj_debug_id = uid("cfg:project:Debug")
-    proj_release_id = uid("cfg:project:Release")
-
+    proj_debug_id, proj_release_id = uid("cfg:project:Debug"), uid("cfg:project:Release")
     tgt_cfg_list_id = uid("cfglist:target")
-    tgt_debug_id = uid("cfg:target:Debug")
-    tgt_release_id = uid("cfg:target:Release")
+    tgt_debug_id, tgt_release_id = uid("cfg:target:Debug"), uid("cfg:target:Release")
 
-    info_plist_ref = uid(f"fileref:{INFO_PLIST}")
+    source_files = SWIFT_FILES + OBJC_FILES
+    all_refs = source_files + RESOURCE_FILES + EMBED_FILES + [INFO_PLIST, ENTITLEMENTS, BRIDGING_HEADER]
+    file_refs = {rel: uid(f"fileref:{rel}") for rel in all_refs}
+    build_files = {rel: uid(f"buildfile:{rel}") for rel in source_files + RESOURCE_FILES + EMBED_FILES}
 
-    file_refs = {}
-    build_files = {}
-    for rel in SWIFT_FILES:
-        file_refs[rel] = uid(f"fileref:{rel}")
-        build_files[rel] = uid(f"buildfile:{rel}")
+    def ref_line(rel: str) -> str:
+        name = Path(rel).name
+        ftype = FILE_TYPES.get(Path(rel).suffix, "file")
+        return (f'\t\t{file_refs[rel]} /* {name} */ = {{isa = PBXFileReference; '
+                f'lastKnownFileType = {ftype}; path = "{rel}"; sourceTree = "<group>"; }};')
 
     lines = [
         "// !$*UTF8*$!",
@@ -71,32 +117,40 @@ def generate() -> str:
         "",
         "/* Begin PBXBuildFile section */",
     ]
-
-    for rel in SWIFT_FILES:
-        name = Path(rel).name
-        lines.append(
-            f"\t\t{build_files[rel]} /* {name} in Sources */ = "
-            f"{{isa = PBXBuildFile; fileRef = {file_refs[rel]} /* {name} */; }};"
-        )
-
+    for rel in source_files:
+        lines.append(f"\t\t{build_files[rel]} /* {Path(rel).name} in Sources */ = "
+                     f"{{isa = PBXBuildFile; fileRef = {file_refs[rel]} /* {Path(rel).name} */; }};")
+    for rel in RESOURCE_FILES:
+        lines.append(f"\t\t{build_files[rel]} /* {Path(rel).name} in Resources */ = "
+                     f"{{isa = PBXBuildFile; fileRef = {file_refs[rel]} /* {Path(rel).name} */; }};")
+    for rel in EMBED_FILES:
+        lines.append(f"\t\t{build_files[rel]} /* {Path(rel).name} in Embed Frameworks */ = "
+                     f"{{isa = PBXBuildFile; fileRef = {file_refs[rel]} /* {Path(rel).name} */; "
+                     f"settings = {{ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }}; }};")
     lines += [
         "/* End PBXBuildFile section */",
         "",
-        "/* Begin PBXFileReference section */",
-        f'\t\t{app_product_id} /* FontBox.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FontBox.app; sourceTree = BUILT_PRODUCTS_DIR; }};',
-        f'\t\t{info_plist_ref} /* Info.plist */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; }};',
+        "/* Begin PBXCopyFilesBuildPhase section */",
+        f"\t\t{embed_phase_id} /* Embed Frameworks */ = {{",
+        "\t\t\tisa = PBXCopyFilesBuildPhase;",
+        "\t\t\tbuildActionMask = 2147483647;",
+        '\t\t\tdstPath = "";',
+        "\t\t\tdstSubfolderSpec = 10;",
+        "\t\t\tfiles = (",
     ]
-
-    for rel in SWIFT_FILES:
-        name = Path(rel).name
-        lines.append(
-            f'\t\t{file_refs[rel]} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "{name}"; sourceTree = "<group>"; }};'
-        )
-
-    core_refs = [f"\t\t\t\t{file_refs[r]} /* {Path(r).name} */," for r in SWIFT_FILES if r.startswith("FontBox/Core/")]
-    view_refs = [f"\t\t\t\t{file_refs[r]} /* {Path(r).name} */," for r in SWIFT_FILES if r.startswith("FontBox/Views/")]
-    app_ref = f"\t\t\t\t{file_refs['FontBox/FontBoxApp.swift']} /* FontBoxApp.swift */,"
-
+    for rel in EMBED_FILES:
+        lines.append(f"\t\t\t\t{build_files[rel]} /* {Path(rel).name} in Embed Frameworks */,")
+    lines += [
+        "\t\t\t);",
+        '\t\t\tname = "Embed Frameworks";',
+        "\t\t\trunOnlyForDeploymentPostprocessing = 0;",
+        "\t\t};",
+        "/* End PBXCopyFilesBuildPhase section */",
+        "",
+        "/* Begin PBXFileReference section */",
+        f"\t\t{app_product_id} /* FontBox.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FontBox.app; sourceTree = BUILT_PRODUCTS_DIR; }};",
+    ]
+    lines += [ref_line(rel) for rel in all_refs]
     lines += [
         "/* End PBXFileReference section */",
         "",
@@ -115,6 +169,7 @@ def generate() -> str:
         "\t\t\tisa = PBXGroup;",
         "\t\t\tchildren = (",
         f"\t\t\t\t{sources_group_id} /* FontBox */,",
+        f"\t\t\t\t{vendor_group_id} /* Vendor */,",
         f"\t\t\t\t{config_group_id} /* Config */,",
         f"\t\t\t\t{products_group_id} /* Products */,",
         "\t\t\t);",
@@ -131,47 +186,35 @@ def generate() -> str:
         f"\t\t{config_group_id} /* Config */ = {{",
         "\t\t\tisa = PBXGroup;",
         "\t\t\tchildren = (",
-        f"\t\t\t\t{info_plist_ref} /* Info.plist */,",
+        f"\t\t\t\t{file_refs[INFO_PLIST]} /* Info.plist */,",
+        f"\t\t\t\t{file_refs[ENTITLEMENTS]} /* FontBox.entitlements */,",
         "\t\t\t);",
-        "\t\t\tpath = Config;",
         '\t\t\tsourceTree = "<group>";',
         "\t\t};",
-        f"\t\t{sources_group_id} /* FontBox */ = {{",
-        "\t\t\tisa = PBXGroup;",
-        "\t\t\tchildren = (",
-        app_ref,
-        f"\t\t\t\t{core_group_id} /* Core */,",
-        f"\t\t\t\t{views_group_id} /* Views */,",
-        "\t\t\t);",
-        "\t\t\tpath = FontBox;",
-        '\t\t\tsourceTree = "<group>";',
-        "\t\t};",
-        f"\t\t{core_group_id} /* Core */ = {{",
-        "\t\t\tisa = PBXGroup;",
-        "\t\t\tchildren = (",
-        *core_refs,
-        "\t\t\t);",
-        "\t\t\tpath = Core;",
-        '\t\t\tsourceTree = "<group>";',
-        "\t\t};",
-        f"\t\t{views_group_id} /* Views */ = {{",
-        "\t\t\tisa = PBXGroup;",
-        "\t\t\tchildren = (",
-        *view_refs,
-        "\t\t\t);",
-        "\t\t\tpath = Views;",
-        '\t\t\tsourceTree = "<group>";',
-        "\t\t};",
+    ]
+
+    def group(gid, name, rels):
+        out = [f"\t\t{gid} /* {name} */ = {{", "\t\t\tisa = PBXGroup;", "\t\t\tchildren = ("]
+        out += [f"\t\t\t\t{file_refs[r]} /* {Path(r).name} */," for r in rels]
+        out += ["\t\t\t);", f"\t\t\tname = {name};", '\t\t\tsourceTree = "<group>";', "\t\t};"]
+        return out
+
+    lines += group(sources_group_id, "FontBox",
+                   [r for r in SWIFT_FILES if r.startswith("FontBox/")] + [BRIDGING_HEADER, "FontBox/Assets.xcassets"])
+    lines += group(vendor_group_id, "Vendor",
+                   [r for r in source_files if r.startswith("Vendor/")] + HWX_FILES + EMBED_FILES)
+    lines += [
         "/* End PBXGroup section */",
         "",
         "/* Begin PBXNativeTarget section */",
         f"\t\t{target_id} /* FontBox */ = {{",
         "\t\t\tisa = PBXNativeTarget;",
-        f"\t\t\tbuildConfigurationList = {tgt_cfg_list_id} /* Build configuration list for PBXNativeTarget \"FontBox\" */;",
+        f'\t\t\tbuildConfigurationList = {tgt_cfg_list_id} /* Build configuration list for PBXNativeTarget "FontBox" */;',
         "\t\t\tbuildPhases = (",
         f"\t\t\t\t{sources_phase_id} /* Sources */,",
         f"\t\t\t\t{frameworks_phase_id} /* Frameworks */,",
         f"\t\t\t\t{resources_phase_id} /* Resources */,",
+        f"\t\t\t\t{embed_phase_id} /* Embed Frameworks */,",
         "\t\t\t);",
         "\t\t\tbuildRules = (",
         "\t\t\t);",
@@ -192,7 +235,7 @@ def generate() -> str:
         "\t\t\t\tLastSwiftUpdateCheck = 1600;",
         "\t\t\t\tLastUpgradeCheck = 1600;",
         "\t\t\t};",
-        f"\t\t\tbuildConfigurationList = {proj_cfg_list_id} /* Build configuration list for PBXProject \"FontBox\" */;",
+        f'\t\t\tbuildConfigurationList = {proj_cfg_list_id} /* Build configuration list for PBXProject "FontBox" */;',
         '\t\t\tcompatibilityVersion = "Xcode 14.0";',
         "\t\t\tdevelopmentRegion = zh_CN;",
         "\t\t\thasScannedForEncodings = 0;",
@@ -216,6 +259,10 @@ def generate() -> str:
         "\t\t\tisa = PBXResourcesBuildPhase;",
         "\t\t\tbuildActionMask = 2147483647;",
         "\t\t\tfiles = (",
+    ]
+    for rel in RESOURCE_FILES:
+        lines.append(f"\t\t\t\t{build_files[rel]} /* {Path(rel).name} in Resources */,")
+    lines += [
         "\t\t\t);",
         "\t\t\trunOnlyForDeploymentPostprocessing = 0;",
         "\t\t};",
@@ -227,10 +274,8 @@ def generate() -> str:
         "\t\t\tbuildActionMask = 2147483647;",
         "\t\t\tfiles = (",
     ]
-
-    for rel in SWIFT_FILES:
+    for rel in source_files:
         lines.append(f"\t\t\t\t{build_files[rel]} /* {Path(rel).name} in Sources */,")
-
     lines += [
         "\t\t\t);",
         "\t\t\trunOnlyForDeploymentPostprocessing = 0;",
@@ -238,60 +283,70 @@ def generate() -> str:
         "/* End PBXSourcesBuildPhase section */",
         "",
         "/* Begin XCBuildConfiguration section */",
-        f"\t\t{proj_debug_id} /* Debug */ = {{",
-        "\t\t\tisa = XCBuildConfiguration;",
-        "\t\t\tbuildSettings = {",
-        "\t\t\t\tALWAYS_SEARCH_USER_PATHS = NO;",
-        "\t\t\t\tCLANG_ENABLE_MODULES = YES;",
-        "\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;",
-        "\t\t\t\tDEBUG_INFORMATION_FORMAT = dwarf;",
-        "\t\t\t\tENABLE_TESTABILITY = YES;",
-        "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;",
-        "\t\t\t\tONLY_ACTIVE_ARCH = NO;",
-        "\t\t\t\tSDKROOT = iphoneos;",
-        "\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = \"-Onone\";",
-        "\t\t\t};",
-        "\t\t\tname = Debug;",
-        "\t\t};",
-        f"\t\t{proj_release_id} /* Release */ = {{",
-        "\t\t\tisa = XCBuildConfiguration;",
-        "\t\t\tbuildSettings = {",
-        "\t\t\t\tALWAYS_SEARCH_USER_PATHS = NO;",
-        "\t\t\t\tCLANG_ENABLE_MODULES = YES;",
-        "\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;",
-        '\t\t\t\tDEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";',
-        "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;",
-        "\t\t\t\tSDKROOT = iphoneos;",
-        "\t\t\t\tSWIFT_COMPILATION_MODE = wholemodule;",
-        "\t\t\t};",
-        "\t\t\tname = Release;",
-        "\t\t};",
     ]
+
+    for cfg_id, cfg_name, debug in [(proj_debug_id, "Debug", True), (proj_release_id, "Release", False)]:
+        lines += [
+            f"\t\t{cfg_id} /* {cfg_name} */ = {{",
+            "\t\t\tisa = XCBuildConfiguration;",
+            "\t\t\tbuildSettings = {",
+            "\t\t\t\tALWAYS_SEARCH_USER_PATHS = NO;",
+            "\t\t\t\tCLANG_ENABLE_MODULES = YES;",
+            "\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;",
+            "\t\t\t\tCLANG_ENABLE_OBJC_WEAK = YES;",
+            f'\t\t\t\tDEBUG_INFORMATION_FORMAT = {"dwarf" if debug else chr(34)+"dwarf-with-dsym"+chr(34)};',
+            "\t\t\t\tGCC_C_LANGUAGE_STANDARD = gnu17;",
+            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 26.0;",
+            "\t\t\t\tONLY_ACTIVE_ARCH = NO;",
+            "\t\t\t\tSDKROOT = iphoneos;",
+        ]
+        if debug:
+            lines.append('\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";')
+        else:
+            lines.append("\t\t\t\tSWIFT_COMPILATION_MODE = wholemodule;")
+        lines += ["\t\t\t};", f"\t\t\tname = {cfg_name};", "\t\t};"]
 
     for cfg_id, cfg_name in [(tgt_debug_id, "Debug"), (tgt_release_id, "Release")]:
         lines += [
             f"\t\t{cfg_id} /* {cfg_name} */ = {{",
             "\t\t\tisa = XCBuildConfiguration;",
             "\t\t\tbuildSettings = {",
-            "\t\t\t\tARCHS = arm64;",
+            "\t\t\t\tARCHS = arm64e;",
+            "\t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;",
+            "\t\t\t\tCODE_SIGN_ENTITLEMENTS = \"Config/FontBox.entitlements\";",
             "\t\t\t\tCODE_SIGN_STYLE = Automatic;",
-            "\t\t\t\tCURRENT_PROJECT_VERSION = 1;",
+            f"\t\t\t\tCURRENT_PROJECT_VERSION = {CURRENT_PROJECT_VERSION};",
             '\t\t\t\tDEVELOPMENT_TEAM = "";',
             "\t\t\t\tGENERATE_INFOPLIST_FILE = NO;",
+            "\t\t\t\tHEADER_SEARCH_PATHS = (",
+            '\t\t\t\t\t"$(inherited)",',
+            '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core",',
+            '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core/kexploit",',
+            '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core/headers",',
+            '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core/lib/choma",',
+            "\t\t\t\t);",
             f'\t\t\t\tINFOPLIST_FILE = "{INFO_PLIST}";',
-            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;",
+            "\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 26.0;",
             "\t\t\t\tLD_RUNPATH_SEARCH_PATHS = (",
             '\t\t\t\t\t"$(inherited)",',
             '\t\t\t\t\t"@executable_path/Frameworks",',
             "\t\t\t\t);",
-            "\t\t\t\tMARKETING_VERSION = 1.0.0;",
+            "\t\t\t\tLIBRARY_SEARCH_PATHS = (",
+            '\t\t\t\t\t"$(inherited)",',
+            '\t\t\t\t\t"$(PROJECT_DIR)/Vendor/lara-core/lib",',
+            "\t\t\t\t);",
+            f"\t\t\t\tMARKETING_VERSION = {MARKETING_VERSION};",
             "\t\t\t\tOTHER_LDFLAGS = (",
             '\t\t\t\t\t"$(inherited)",',
             '\t\t\t\t\t"-lz",',
+            '\t\t\t\t\t"-framework",',
+            '\t\t\t\t\t"IOKit",',
+            '\t\t\t\t\t"-lcompression",',
             "\t\t\t\t);",
             "\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.lilith.fontbox;",
             '\t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";',
             '\t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";',
+            f'\t\t\t\tSWIFT_OBJC_BRIDGING_HEADER = "{BRIDGING_HEADER}";',
             "\t\t\t\tSWIFT_VERSION = 5.0;",
             '\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";',
             "\t\t\t};",
@@ -330,11 +385,31 @@ def generate() -> str:
     return "\n".join(lines)
 
 
+SCHEME = """<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion = "1600" version = "1.7">
+   <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
+      <BuildActionEntries>
+         <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "{target}" BuildableName = "FontBox.app" BlueprintName = "FontBox" ReferencedContainer = "container:FontBox.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <ArchiveAction buildConfiguration = "Debug" revealArchiveInOrganizer = "YES">
+   </ArchiveAction>
+</Scheme>
+"""
+
+
 def main() -> None:
     PROJ_DIR.mkdir(parents=True, exist_ok=True)
     pbx = PROJ_DIR / "project.pbxproj"
     pbx.write_text(generate(), encoding="utf-8")
-    print(f"Generated {pbx}")
+    scheme_dir = PROJ_DIR / "xcshareddata/xcschemes"
+    scheme_dir.mkdir(parents=True, exist_ok=True)
+    (scheme_dir / "FontBox.xcscheme").write_text(
+        SCHEME.format(target=uid("target:FontBox")), encoding="utf-8")
+    print(f"Generated {pbx} ({len(SWIFT_FILES)} swift, {len(OBJC_FILES)} objc/c, {len(HWX_FILES)} hwx)")
 
 
 if __name__ == "__main__":
