@@ -215,7 +215,7 @@ struct WorkshopView: View {
                 MinimalSectionHeader(title: "Guide · 标点与四件套")
                 segmentedRow(title: "标点位置", items: PingFangAlignMode.allCases, selection: $alignMode) { $0.title }
                 segmentedRow(title: "标点宽度", items: PingFangWidthMode.allCases, selection: $widthMode) { $0.title }
-                MinimalToggleButton(title: "TrueType 自动缩放 UPM 2048 → 1028", isOn: $scaleUPM)
+                MinimalToggleButton(title: "TrueType 自动缩放 UPM → 1028", isOn: $scaleUPM)
 
                 let hasADT = store.hasOriginalBackup(for: BuiltinFontSlot.adtNumeric.systemPath)
                 let hasBat = store.hasOriginalBackup(for: BuiltinFontSlot.statusBarBattery.systemPath)
@@ -304,7 +304,7 @@ struct WorkshopView: View {
             }
             segmentedRow(title: "标点位置", items: PingFangAlignMode.allCases, selection: $alignMode) { $0.title }
             segmentedRow(title: "标点宽度", items: PingFangWidthMode.allCases, selection: $widthMode) { $0.title }
-            MinimalToggleButton(title: "缩放 UPM 2048 → 1028（仅 TrueType）", isOn: $scaleUPM)
+            MinimalToggleButton(title: "自动缩放 UPM → 1028（仅 TrueType）", isOn: $scaleUPM)
             runButton(title: "修复 PingFangUI.ttc", disabled: pingfangURL == nil) { await runPingFangTool() }
         }
     }
@@ -519,7 +519,7 @@ struct WorkshopView: View {
                     Task {
                         if let info = try? await FontToolBridge.shared.inspectPingFang(url: url) {
                             pfInfo = info
-                            scaleUPM = info.isGlyf && info.upm >= 1800
+                            scaleUPM = info.isGlyf && info.upm > 0 && abs(info.upm - 1028) > 60
                         }
                     }
                 }
@@ -569,7 +569,7 @@ struct WorkshopView: View {
 
             statusText = "2/4 修复 PingFang 标点与 UPM…"
             let info = try? await FontToolBridge.shared.inspectPingFang(url: rawPF.url)
-            let shouldScale = scaleUPM && (info?.isGlyf ?? false) && ((info?.upm ?? 0) >= 1800)
+            let shouldScale = scaleUPM && (info?.isGlyf ?? false) && (info?.upm ?? 0) > 0 && abs((info?.upm ?? 1028) - 1028) > 60
             let fixedPF = try await FontToolBridge.shared.processPingFang(
                 url: rawPF.url,
                 scaleUPM: shouldScale,

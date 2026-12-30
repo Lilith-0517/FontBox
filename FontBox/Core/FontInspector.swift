@@ -215,6 +215,11 @@ enum FontInspector {
                             severity: .warning,
                             message: "检测到 UPM = \(upm)（系统原版 1028），直接应用可能出现 2 倍字距"
                         ))
+                    } else if upm < 800 {
+                        items.append(FontCheckItem(
+                            severity: .warning,
+                            message: "检测到 UPM = \(upm)（系统原版 1028），直接应用会导致汉字挤压重叠，请在工坊缩放至 1028"
+                        ))
                     } else {
                         items.append(FontCheckItem(
                             severity: .ok,

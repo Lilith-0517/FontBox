@@ -9,7 +9,7 @@
 从 **选 1 个源字体 → 一键生成四件套并入库 → 首页一键应用 → 清理缓存并重载界面**，全程在手机端离线完成。
 
 > **测试设备**：`iPhone 17 Pro (iPhone18,1) / iOS 27 (24B156)`（`v1.3.0` 真机实测通过）  
-> **最新安装包**：前往 [Releases](https://github.com/Lilith-0517/FontBox/releases/latest) 下载 `FontBox-v1.3.2.ipa`
+> **最新安装包**：前往 [Releases](https://github.com/Lilith-0517/FontBox/releases/latest) 下载 `FontBox-v1.3.3.ipa`
 
 ---
 
@@ -81,6 +81,7 @@
 
 ## 版本记录
 
+- **`V1.3.3 (build 8)`** — 修复 `UPM = 512` 等小网格中文字体未自动缩放到 `1028` 导致汉字半宽挤压重叠的问题：自动缩放条件改为 `abs(upm - 1028) > 60`（双向支持放大/缩小）；`pingfang.js` 新增复合字形缩放支持；`FontInspector.swift` 补充 `UPM < 800` 告警。
 - **`V1.3.2 (build 7)`** — `ADTNumeric.ttc` 与 `SFProRoundedStatusBar.ttf` 换芯新增超体积自动轮廓精简（`simplifySimpleGlyph`），当高细节仿宋/手写字体超出苹果原版字节上限时自动逐级精简直至 `<= 原版字节数` 以通过 VFS 覆写校验。
 - **`V1.3.1 (build 6)`** — 将 `SFUI.ttf` 抽轮廓改为原生 CoreText（仅读取约 220 个英数符号），解决 39 MB+ 大体积中文字体在 `WKWebView` 内因 `opentype.js` 整库解包引发的内存异常；同步为 `bridge.html` 补齐 `try/catch` 真实 JS 异常与调用栈透传，并将输入缓冲改为同步释放。
 - **`V1.3.0 (build 5)`** — 新增离线 **「工坊」** Tab（完整整合 `iFont` 与 `ios27-font-guide`）；修复左上角标题圆形玻璃裁切、右上角双层嵌套玻璃、详情页 `09:41` 数字重叠及底栏图标显示为「格式」文字的问题。已真机验证通过。

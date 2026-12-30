@@ -88,7 +88,51 @@
       const raw = oldGlyf.subarray(o1, o2);
       const parsed = B.parseSimpleGlyph(raw);
       if (!parsed) {
-        throw new Error('暂不支持含复合字形的 TrueType UPM 缩放（gid=' + gid + '）');
+        // Composite glyph: clone, scale bbox + XY offset arguments in place.
+        const copy = new Uint8Array(raw);
+        const cx1 = sc(B.i16(copy, 2)), cy1 = sc(B.i16(copy, 4));
+        const cx2 = sc(B.i16(copy, 6)), cy2 = sc(B.i16(copy, 8));
+        const clamp = v => Math.max(-32768, Math.min(32767, v));
+        B.writeI16(copy, 2, clamp(cx1)); B.writeI16(copy, 4, clamp(cy1));
+        B.writeI16(copy, 6, clamp(cx2)); B.writeI16(copy, 8, clamp(cy2));
+        let pos = 10;
+        let more = true;
+        while (more && pos + 4 <= copy.length) {
+          const flags = B.u16(copy, pos); pos += 2;
+          pos += 2; // glyphIndex
+          const arg1And2Words = (flags & 0x0001) !== 0;
+          const argsAreXY = (flags & 0x0002) !== 0;
+          if (arg1And2Words) {
+            if (argsAreXY && pos + 4 <= copy.length) {
+              B.writeI16(copy, pos, clamp(sc(B.i16(copy, pos))));
+              B.writeI16(copy, pos + 2, clamp(sc(B.i16(copy, pos + 2))));
+            }
+            pos += 4;
+          } else {
+            if (argsAreXY && pos + 2 <= copy.length) {
+              const a1 = copy[pos] > 127 ? copy[pos] - 256 : copy[pos];
+              const a2 = copy[pos + 1] > 127 ? copy[pos + 1] - 256 : copy[pos + 1];
+              const sa1 = Math.max(-128, Math.min(127, sc(a1)));
+              const sa2 = Math.max(-128, Math.min(127, sc(a2)));
+              copy[pos] = sa1 < 0 ? sa1 + 256 : sa1;
+              copy[pos + 1] = sa2 < 0 ? sa2 + 256 : sa2;
+            }
+            pos += 2;
+          }
+          if (flags & 0x0008) pos += 2;
+          else if (flags & 0x0040) pos += 4;
+          else if (flags & 0x0080) pos += 8;
+          more = (flags & 0x0020) !== 0;
+        }
+        const pad = B.pad4Len(copy.length);
+        const outBuf = pad === copy.length ? copy : (() => { const p = new Uint8Array(pad); p.set(copy); return p; })();
+        glyfChunks.push(outBuf);
+        curOff += outBuf.length;
+        newLocas.push(curOff);
+        bboxes[gid] = [clamp(cx1), clamp(cy1), clamp(cx2), clamp(cy2)];
+        gxMin = Math.min(gxMin, clamp(cx1)); gyMin = Math.min(gyMin, clamp(cy1));
+        gxMax = Math.max(gxMax, clamp(cx2)); gyMax = Math.max(gyMax, clamp(cy2));
+        continue;
       }
       const sxs = parsed.xs.map(sc);
       const sys = parsed.ys.map(sc);

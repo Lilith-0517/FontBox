@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROJ_DIR = ROOT / "FontBox.xcodeproj"
 
-MARKETING_VERSION = "1.3.2"
-CURRENT_PROJECT_VERSION = "7"
+MARKETING_VERSION = "1.3.3"
+CURRENT_PROJECT_VERSION = "8"
 
 SWIFT_FILES = [
     "FontBox/FontBoxApp.swift",
