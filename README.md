@@ -15,12 +15,30 @@
 4. **原版备份、母版导出与自定义路径**：
    - 覆写前自动备份系统原版至 `Documents/FontBox/Originals/`，支持一键恢复全部或单个原版、支持 `ShareLink` 导出原版母版（如 `SFProRoundedStatusBar.ttf`），并支持添加其他受安全白名单校验的系统字体路径（自动拦截 Emoji / LastResort / 键盘关键字体）。
 
+## 版本
+**V1.1.0 (build 2)** — 首个带真实写入后端的版本。
+
+## 后端
+`FontBox/Core/LaraFontBackend.swift` 实现 `FontBackendProtocol` 6 个方法，底层是
+vendored 的 [Eld3rly/lara-f2](https://github.com/Eld3rly/lara-f2) `v2.0.4-build124`
+核心（`Vendor/lara-core/`，含 MTE 延后卸载保护与 42-bit aperture 修复，出处见
+`Vendor/lara-core/NOTICE.md`）。只走 VFS-only 路径（exploit + `vfs_init` +
+`vfs_overwritefile`），不跑沙盒逃逸；初始化先拉取签名 offsets profile（首次需联网）。
+退后台/注销前自动挂起 carrier、回前台恢复，避免 panic。整个 App 按 AGPL-3.0 发布
+（见 `LICENSE`）。
+
+## 真机使用要点
+1. 首次打开点「初始化后端」（需联网拉 profile，跑 exploit 期间别切后台）。
+2. 导入字体包后一键应用：四件套依次覆写，覆写前自动备份原版，任一槽位失败整体回滚。
+   首次备份请在重启后、没用其他工具改过字体时做，备到的才是真原版。
+3. 应用后点注销（respring）生效。
+4. 重启手机后字体恢复原版，需要重新初始化后端再应用一次。
+
 ## 构建命令
 ```bash
 chmod +x scripts/build_ipa.sh
 ./scripts/build_ipa.sh
 ```
-产物位于 `build/FontBox.ipa`（默认使用 `PreviewOnlyFontBackend` 只读预览模式，可直接打开检查 UI、导入字体包、实时预览与体检）。
-
-## 在 Xcode 中接入你的写入后端
-打开 `FontBox.xcodeproj`，实现 `FontBox/Core/FontBackend.swift` 中的 `FontBackendProtocol`（共 6 个方法：`initialize`、`readSystemFile`、`systemFileSize`、`overwriteSystemFile`、`clearFontCaches`、`requestUIReload`），然后在 `FontBox/FontBoxApp.swift` 的 `init()` 中替换为你的实现即可，无需改动任何界面与业务逻辑代码。
+脚本会先把仓库里 base64 存的二进制（`.hwx` 模板、`libxpf.dylib`、AppIcon）解码、
+重新生成工程，再以 arm64e 打包并用 ldid 注入 entitlements。产物位于
+`build/FontBox.ipa`。
