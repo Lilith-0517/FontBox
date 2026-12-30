@@ -12,3 +12,4 @@
 #import "krw_bridge.h"
 #import "offsets_profile.h"
 #import "pe/vfs.h"
+#import "pe/sbx.h"
