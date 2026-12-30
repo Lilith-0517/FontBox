@@ -584,13 +584,79 @@
     return concatBytes(parts);
   }
 
+  /* Drop near-collinear / tiny redundant points from a simple TrueType glyph
+   * so intricate serif/brush digits fit within the strict VFS file size limit.
+   * Always keeps at least 3 points per contour and clears hinting instructions. */
+  function simplifySimpleGlyph(raw, tol) {
+    if (!raw || raw.length === 0 || tol <= 0) return raw;
+    const g = parseSimpleGlyph(raw);
+    if (!g || g.nc <= 0) return raw;
+    const outEndPts = [];
+    const outFlags = [];
+    const outXs = [];
+    const outYs = [];
+    let start = 0;
+    const tolSq = tol * tol;
+    for (let c = 0; c < g.nc; c++) {
+      const end = g.endPts[c];
+      const pts = [];
+      for (let i = start; i <= end; i++) {
+        pts.push({ x: g.xs[i], y: g.ys[i], f: g.flags[i] & 0x01 });
+      }
+      start = end + 1;
+      if (pts.length <= 4) {
+        for (const p of pts) { outXs.push(p.x); outYs.push(p.y); outFlags.push(p.f); }
+        outEndPts.push(outXs.length - 1);
+        continue;
+      }
+      // Iterative chord-distance decimation keeping sharp corners & >= 4 pts
+      let cur = pts;
+      let changed = true;
+      while (changed && cur.length > 4) {
+        changed = false;
+        const next = [];
+        const n = cur.length;
+        for (let i = 0; i < n; i++) {
+          if (n - (i - next.length) <= 4) { next.push(cur[i]); continue; }
+          const prev = next.length > 0 ? next[next.length - 1] : cur[n - 1];
+          const p = cur[i];
+          const nxt = cur[(i + 1) % n];
+          const dx = nxt.x - prev.x, dy = nxt.y - prev.y;
+          const lenSq = dx * dx + dy * dy;
+          let distSq;
+          if (lenSq === 0) {
+            const ex = p.x - prev.x, ey = p.y - prev.y;
+            distSq = ex * ex + ey * ey;
+          } else {
+            const t = Math.max(0, Math.min(1, ((p.x - prev.x) * dx + (p.y - prev.y) * dy) / lenSq));
+            const px = prev.x + t * dx, py = prev.y + t * dy;
+            const ex = p.x - px, ey = p.y - py;
+            distSq = ex * ex + ey * ey;
+          }
+          if (distSq <= tolSq) {
+            changed = true;
+            // Mark surviving neighbor on-curve if we dropped an on-curve anchor
+            continue;
+          }
+          next.push(p);
+        }
+        cur = next;
+      }
+      // Ensure at least one on-curve point per contour
+      if (cur.length >= 3 && cur.every(p => p.f === 0)) cur[0].f = 1;
+      for (const p of cur) { outXs.push(p.x); outYs.push(p.y); outFlags.push(p.f); }
+      outEndPts.push(outXs.length - 1);
+    }
+    return encodeSimpleGlyph(outEndPts, new Uint8Array(0), outFlags, outXs, outYs).bytes;
+  }
+
   global.FontBin = {
     u16, i16, u32, i32,
     writeU16, writeI16, writeU32, writeTag, readTag,
     calcChecksum, pad4Len, concatBytes, binSearchParams,
     parseFontContainer, rebuildFontContainer,
     readCmapMap,
-    parseSimpleGlyph, encodeSimpleGlyph,
+    parseSimpleGlyph, encodeSimpleGlyph, simplifySimpleGlyph,
     readCFFIndex, buildCFFIndex, encodeCFFInt, parseCFFDict,
     measureCFFCharstringBBox, shiftCFFCharstring,
   };

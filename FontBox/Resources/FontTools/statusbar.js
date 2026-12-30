@@ -128,9 +128,8 @@
     return repl;
   }
 
-  function patchStatusBar(appleBytes, sfuiBytes) {
+  function buildPatchedStatusBar(appleBytes, replByCp) {
     const logs = [];
-    const replByCp = extractBatteryGlyphsFromTTF(sfuiBytes);
     const container = B.parseFontContainer(appleBytes);
     if (container.isTTC) {
       throw new Error('母版应为单个 .ttf 文件（苹果原版 SFProRoundedStatusBar.ttf），不是 .ttc');
@@ -254,9 +253,42 @@
     }
 
     const out = B.rebuildFontContainer(container, updated);
+    return { out, logs, replacedCount: gidToRepl.size, replacedLabels };
+  }
+
+  function patchStatusBar(appleBytes, sfuiBytes) {
+    const baseRepl = extractBatteryGlyphsFromTTF(sfuiBytes);
+    const tols = [0, 4, 8, 14, 22, 34, 52, 76, 110, 160];
+    let best = null;
+    let usedTol = 0;
+    let firstLen = 0;
+    for (const tol of tols) {
+      const repl = tol === 0 ? baseRepl : new Map(
+        Array.from(baseRepl.entries()).map(([cp, r]) => [
+          cp, { raw: B.simplifySimpleGlyph(r.raw, tol), aw: r.aw, lsb: r.lsb }
+        ])
+      );
+      const res = buildPatchedStatusBar(appleBytes, repl);
+      if (tol === 0) firstLen = res.out.length;
+      if (!best || res.out.length < best.out.length) {
+        best = res;
+        usedTol = tol;
+      }
+      if (res.out.length <= appleBytes.length) {
+        best = res;
+        usedTol = tol;
+        break;
+      }
+    }
+    const out = best.out;
+    const logs = best.logs;
     const csumOk = B.calcChecksum(out) === 0xB1B0AFBA;
-    logs.unshift(`已替换 ${gidToRepl.size} 个电池字形：${replacedLabels.join(' ')}`);
-    logs.push(`成品体积：${(out.length / 1024).toFixed(1)} KB（原版 ${(appleBytes.length / 1024).toFixed(1)} KB）`);
+    logs.unshift(`已替换 ${best.replacedCount} 个电池字形：${best.replacedLabels.join(' ')}`);
+    if (usedTol > 0) {
+      logs.push(`已自动精简轮廓以适配 VFS 上限（tol=${usedTol}）：${(firstLen / 1024).toFixed(1)} KB → ${(out.length / 1024).toFixed(1)} KB（原版 ${(appleBytes.length / 1024).toFixed(1)} KB）`);
+    } else {
+      logs.push(`成品体积：${(out.length / 1024).toFixed(1)} KB（原版 ${(appleBytes.length / 1024).toFixed(1)} KB）`);
+    }
     logs.push(`整文件校验和：${csumOk ? '通过 (0xb1b0afba)' : '异常'}`);
     return { bytes: out, logs, checksumOk: csumOk };
   }

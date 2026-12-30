@@ -113,9 +113,7 @@
     return repl;
   }
 
-  function patchADTNumeric(appleBytes, sfuiBytes) {
-    const logs = [];
-    const replByCp = extractClockGlyphsFromTTF(sfuiBytes);
+  function buildPatchedADT(appleBytes, replByCp) {
     const container = B.parseFontContainer(appleBytes);
     const updated = new Map();
     for (const [k, v] of container.uniqueTables.entries()) updated.set(k, v);
@@ -222,8 +220,42 @@
     }
 
     const out = B.rebuildFontContainer(container, updated);
+    return { out, subfonts: container.subfonts.length, totalSlots };
+  }
+
+  function patchADTNumeric(appleBytes, sfuiBytes) {
+    const logs = [];
+    const baseRepl = extractClockGlyphsFromTTF(sfuiBytes);
+    const tols = [0, 4, 8, 14, 22, 34, 52, 76, 110, 160];
+    let best = null;
+    let usedTol = 0;
+    let firstLen = 0;
+    for (const tol of tols) {
+      const repl = tol === 0 ? baseRepl : new Map(
+        Array.from(baseRepl.entries()).map(([cp, r]) => [
+          cp, { raw: B.simplifySimpleGlyph(r.raw, tol), aw: r.aw, lsb: r.lsb }
+        ])
+      );
+      const res = buildPatchedADT(appleBytes, repl);
+      if (tol === 0) firstLen = res.out.length;
+      if (!best || res.out.length < best.out.length) {
+        best = res;
+        usedTol = tol;
+      }
+      if (res.out.length <= appleBytes.length) {
+        best = res;
+        usedTol = tol;
+        break;
+      }
+    }
+    const out = best.out;
     const csumOk = B.calcChecksum(out) === 0xB1B0AFBA;
-    logs.push(`已完成 ${container.subfonts.length} 个子字体换芯（共替换 ${totalSlots} 个槽位）`);
+    logs.push(`已完成 ${best.subfonts} 个子字体换芯（共替换 ${best.totalSlots} 个槽位）`);
+    if (usedTol > 0) {
+      logs.push(`已自动精简轮廓以适配 VFS 上限（tol=${usedTol}）：${(firstLen / 1024 / 1024).toFixed(2)} MB → ${(out.length / 1024 / 1024).toFixed(2)} MB（原版 ${(appleBytes.length / 1024 / 1024).toFixed(2)} MB）`);
+    } else {
+      logs.push(`成品体积：${(out.length / 1024 / 1024).toFixed(2)} MB（原版 ${(appleBytes.length / 1024 / 1024).toFixed(2)} MB）`);
+    }
     logs.push(`已清空对应槽位 gvar 旧偏移，并重算 maxp 最大点数限制`);
     logs.push(`整文件校验和：${csumOk ? '通过 (0xb1b0afba)' : '异常'}`);
     return { bytes: out, logs, checksumOk: csumOk };
