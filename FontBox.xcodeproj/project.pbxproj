@@ -570,6 +570,7 @@
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/lara-core",
 					"$(SRCROOT)/Vendor/lara-core/kexploit",
+					"$(SRCROOT)/Vendor/lara-core/kexploit/**",
 					"$(SRCROOT)/Vendor/lara-core/headers",
 					"$(SRCROOT)/Vendor/lara-core/lib/choma",
 				);
@@ -614,6 +615,7 @@
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/lara-core",
 					"$(SRCROOT)/Vendor/lara-core/kexploit",
+					"$(SRCROOT)/Vendor/lara-core/kexploit/**",
 					"$(SRCROOT)/Vendor/lara-core/headers",
 					"$(SRCROOT)/Vendor/lara-core/lib/choma",
 				);

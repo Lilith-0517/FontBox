@@ -322,6 +322,7 @@ def generate() -> str:
             '\t\t\t\t\t"$(inherited)",',
             '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core",',
             '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core/kexploit",',
+            '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core/kexploit/**",',
             '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core/headers",',
             '\t\t\t\t\t"$(SRCROOT)/Vendor/lara-core/lib/choma",',
             "\t\t\t\t);",
