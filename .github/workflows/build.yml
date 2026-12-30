@@ -43,10 +43,33 @@ jobs:
             build/xcodebuild.log
           retention-days: 30
 
-      - name: Publish Release on tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Extract app version for Release
+        id: version
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        run: |
+          PLIST="build/Payload/FontBox.app/Info.plist"
+          SHORT_VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")"
+          BUILD_NUM="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${SHORT_VER}"
+          fi
+          if [[ ! "${TAG}" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Invalid release tag derived from version: ${TAG}" >&2
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "build=${BUILD_NUM}" >> "$GITHUB_OUTPUT"
+          echo "Release tag=${TAG} (build ${BUILD_NUM})"
+
+      - name: Publish Release
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: FontBox ${{ steps.version.outputs.tag }} (build ${{ steps.version.outputs.build }})
           files: |
             build/FontBox.ipa
             build/FontBox.ipa.sha256
