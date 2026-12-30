@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import CoreText
 import UIKit
 
 enum MinimalPalette {
@@ -172,5 +173,80 @@ struct MinimalSlotDots: View {
                 .foregroundStyle(MinimalPalette.soft)
                 .padding(.leading, 2)
         }
+    }
+}
+
+/// Renders lock-screen clock digits (e.g. "09:41") from ADTNumeric.ttc without
+/// overlapping glyphs when a TTC subfont has zero/degenerate horizontal advances.
+struct ClockGlyphPreview: View {
+    let fontURL: URL?
+    let text: String
+    let size: CGFloat
+    var color: Color = MinimalPalette.ink
+
+    var body: some View {
+        Canvas { context, canvasSize in
+            guard let url = fontURL,
+                  let ctFont = Self.pickUsableFont(at: url, size: size) else {
+                let fallback = Text(text)
+                    .font(.system(size: size, weight: .light))
+                    .foregroundStyle(color)
+                context.draw(fallback, at: CGPoint(x: 0, y: canvasSize.height / 2), anchor: .leading)
+                return
+            }
+
+            let chars = Array(text)
+            let utf16 = chars.map { UniChar($0.utf16.first ?? 0x20) }
+            var glyphs = [CGGlyph](repeating: 0, count: utf16.count)
+            CTFontGetGlyphsForCharacters(ctFont, utf16, &glyphs, utf16.count)
+            var advances = [CGSize](repeating: .zero, count: glyphs.count)
+            CTFontGetAdvancesForGlyphs(ctFont, .horizontal, glyphs, &advances, glyphs.count)
+
+            let uiColor = UIColor(color)
+            var x: CGFloat = 0
+            let baselineY = (canvasSize.height + CTFontGetAscent(ctFont) - CTFontGetDescent(ctFont)) * 0.5
+
+            for i in chars.indices {
+                let ch = chars[i]
+                let adv = advances[i].width
+                let isColon = ch == ":"
+                let minAdv = isColon ? size * 0.22 : size * 0.42
+                let slotWidth = adv >= minAdv ? adv : (isColon ? size * 0.28 : size * 0.56)
+                let drawOffset = adv >= minAdv ? 0 : (slotWidth - adv) * 0.5
+
+                let attr = NSAttributedString(
+                    string: String(ch),
+                    attributes: [
+                        .font: ctFont,
+                        .foregroundColor: uiColor,
+                    ]
+                )
+                context.draw(
+                    Text(AttributedString(attr)),
+                    at: CGPoint(x: x + drawOffset, y: baselineY - CTFontGetAscent(ctFont) * 0.5),
+                    anchor: .leading
+                )
+                x += slotWidth
+            }
+        }
+        .frame(height: size * 1.15)
+    }
+
+    private static func pickUsableFont(at url: URL, size: CGFloat) -> CTFont? {
+        guard let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
+              !descriptors.isEmpty else { return nil }
+        // Prefer a descriptor whose digits have real positive advances.
+        let sample: [UniChar] = Array("09".utf16)
+        for desc in descriptors {
+            let f = CTFontCreateWithFontDescriptor(desc, size, nil)
+            var g = [CGGlyph](repeating: 0, count: sample.count)
+            guard CTFontGetGlyphsForCharacters(f, sample, &g, sample.count), g.allSatisfy({ $0 != 0 }) else { continue }
+            var adv = [CGSize](repeating: .zero, count: g.count)
+            CTFontGetAdvancesForGlyphs(f, .horizontal, g, &adv, g.count)
+            if adv.allSatisfy({ $0.width >= size * 0.35 }) {
+                return f
+            }
+        }
+        return CTFontCreateWithFontDescriptor(descriptors[0], size, nil)
     }
 }

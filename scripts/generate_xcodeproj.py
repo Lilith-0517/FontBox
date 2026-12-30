@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROJ_DIR = ROOT / "FontBox.xcodeproj"
 
-MARKETING_VERSION = "1.2.0"
-CURRENT_PROJECT_VERSION = "4"
+MARKETING_VERSION = "1.3.0"
+CURRENT_PROJECT_VERSION = "5"
 
 SWIFT_FILES = [
     "FontBox/FontBoxApp.swift",
@@ -26,9 +26,11 @@ SWIFT_FILES = [
     "FontBox/Core/FontBackend.swift",
     "FontBox/Core/LaraFontBackend.swift",
     "FontBox/Core/FontPackStore.swift",
+    "FontBox/Core/FontToolBridge.swift",
     "FontBox/Views/MinimalTheme.swift",
     "FontBox/Views/RootView.swift",
     "FontBox/Views/LibraryView.swift",
+    "FontBox/Views/WorkshopView.swift",
     "FontBox/Views/PackDetailView.swift",
     "FontBox/Views/TargetsView.swift",
     "FontBox/Views/LogConsoleView.swift",
@@ -47,7 +49,7 @@ HWX_FILES = sorted(
     str(p.relative_to(ROOT))[:-4]  # strip .b64
     for p in VENDOR_DIR.rglob("*.hwx.b64")
 )
-RESOURCE_FILES = HWX_FILES + ["FontBox/Assets.xcassets"]
+RESOURCE_FILES = HWX_FILES + ["FontBox/Assets.xcassets", "FontBox/Resources/FontTools"]
 EMBED_FILES = ["Vendor/lara-core/lib/libxpf.dylib"]
 INFO_PLIST = "Config/Info.plist"
 ENTITLEMENTS = "Config/FontBox.entitlements"
@@ -103,7 +105,10 @@ def generate() -> str:
 
     def ref_line(rel: str) -> str:
         name = Path(rel).name
-        ftype = FILE_TYPES.get(Path(rel).suffix, "file")
+        if rel == "FontBox/Resources/FontTools":
+            ftype = "folder"
+        else:
+            ftype = FILE_TYPES.get(Path(rel).suffix, "file")
         return (f'\t\t{file_refs[rel]} /* {name} */ = {{isa = PBXFileReference; '
                 f'lastKnownFileType = {ftype}; path = "{rel}"; sourceTree = "<group>"; }};')
 

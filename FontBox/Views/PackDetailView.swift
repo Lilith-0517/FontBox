@@ -64,9 +64,8 @@ struct PackDetailView: View {
                             }
                         } label: {
                             Image(systemName: "ellipsis")
-                                .font(.system(size: 13))
+                                .font(.system(size: 14))
                         }
-                        .buttonStyle(.glass)
                     }
                 }
                 .onAppear {
@@ -106,16 +105,13 @@ struct PackDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             MinimalSectionHeader(title: "Preview · 实时预览")
 
-            HStack(alignment: .firstTextBaseline) {
-                if let clockEntry = pack.entry(for: .adtNumeric),
-                   let clockFont = store.previewCTFont(for: clockEntry, in: pack, size: 40) {
-                    Text("09:41")
-                        .font(Font(clockFont))
-                } else {
-                    Text("09:41")
-                        .font(.system(size: 40, weight: .light))
-                        .foregroundStyle(MinimalPalette.soft)
-                }
+            HStack(alignment: .center) {
+                ClockGlyphPreview(
+                    fontURL: pack.entry(for: .adtNumeric).map { store.fileURL(for: $0, in: pack) },
+                    text: "09:41",
+                    size: 38,
+                    color: pack.entry(for: .adtNumeric) == nil ? MinimalPalette.soft : MinimalPalette.ink
+                )
 
                 Spacer()
 

@@ -19,6 +19,8 @@ struct LogConsoleView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    headerRow
+                    MinimalDivider()
                     MinimalSectionHeader(title: "Runtime · 运行日志", trailing: "\(store.logs.count) 条")
                         .padding(.vertical, 12)
                     MinimalDivider()
@@ -50,33 +52,38 @@ struct LogConsoleView: View {
                 .padding(.bottom, 32)
             }
             .background(MinimalPalette.paper.ignoresSafeArea())
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("日志")
-                        .font(.system(size: 18, weight: .regular))
-                        .foregroundStyle(MinimalPalette.ink)
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button("复制") {
-                        MinimalMotion.tap(.light)
-                        let text = store.logs
-                            .map { "[\(Self.formatter.string(from: $0.timestamp))] \($0.message)" }
-                            .joined(separator: "\n")
-                        UIPasteboard.general.string = text
-                        store.lastBanner = (false, "已复制全部日志")
-                    }
-                    .font(.system(size: 12))
-                    .buttonStyle(.glass)
-
-                    Button("清空") {
-                        MinimalMotion.tap(.light)
-                        store.clearLogs()
-                    }
-                    .font(.system(size: 12))
-                    .foregroundStyle(MinimalPalette.danger)
-                    .buttonStyle(.glass)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    private var headerRow: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text("日志")
+                .font(.system(size: 21, weight: .regular))
+                .foregroundStyle(MinimalPalette.ink)
+            Spacer()
+            Button("复制") {
+                MinimalMotion.tap(.light)
+                let text = store.logs
+                    .map { "[\(Self.formatter.string(from: $0.timestamp))] \($0.message)" }
+                    .joined(separator: "\n")
+                UIPasteboard.general.string = text
+                store.lastBanner = (false, "已复制全部日志")
+            }
+            .font(.system(size: 12))
+            .buttonStyle(.glass)
+            .controlSize(.small)
+
+            Button("清空") {
+                MinimalMotion.tap(.light)
+                store.clearLogs()
+            }
+            .font(.system(size: 12))
+            .foregroundStyle(MinimalPalette.danger)
+            .buttonStyle(.glass)
+            .controlSize(.small)
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 10)
     }
 }

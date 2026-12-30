@@ -1,0 +1,166 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FontBox Engine</title>
+</head>
+<body>
+<script src="ifont-templates.js"></script>
+<script src="ifont-engine.js"></script>
+<script src="opentype.min.js"></script>
+<script src="bin.js"></script>
+<script src="pingfang.js"></script>
+<script src="sfui.js"></script>
+<script src="adtnumeric.js"></script>
+<script src="statusbar.js"></script>
+<script>
+(function () {
+  const inputs = new Map();
+  const outputs = new Map();
+  let nextOutId = 1;
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function bytesToB64(bytes, start, end) {
+    const CHUNK = 0x8000;
+    let bin = "";
+    for (let i = start; i < end; i += CHUNK) {
+      const sub = bytes.subarray(i, Math.min(i + CHUNK, end));
+      bin += String.fromCharCode.apply(null, sub);
+    }
+    return btoa(bin);
+  }
+
+  function storeOutput(bytes) {
+    const id = "out_" + (nextOutId++);
+    outputs.set(id, bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+    return { id, length: bytes.byteLength };
+  }
+
+  function emitLog(msg) {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.fbLog) {
+      window.webkit.messageHandlers.fbLog.postMessage(String(msg));
+    }
+  }
+
+  window.FB = {
+    ping: function () {
+      return {
+        ok: true,
+        ifont: Boolean(window.iFontEngine && typeof TEMPLATES !== "undefined"),
+        pingfang: Boolean(window.PingFangTool),
+        sfui: Boolean(window.SFUITool),
+        adt: Boolean(window.ADTNumericTool),
+        statusbar: Boolean(window.StatusBarTool)
+      };
+    },
+    inCreate: function (id) { inputs.set(id, []); return true; },
+    inAppend: function (id, b64) {
+      const list = inputs.get(id);
+      if (!list) throw new Error("missing input " + id);
+      list.push(b64ToBytes(b64));
+      return true;
+    },
+    inBytes: function (id) {
+      const list = inputs.get(id);
+      if (!list) throw new Error("missing input " + id);
+      let total = 0;
+      for (const c of list) total += c.length;
+      const merged = new Uint8Array(total);
+      let off = 0;
+      for (const c of list) { merged.set(c, off); off += c.length; }
+      return merged;
+    },
+    inFree: function (id) { inputs.delete(id); return true; },
+    outChunk: function (id, offset, len) {
+      const bytes = outputs.get(id);
+      if (!bytes) throw new Error("missing output " + id);
+      const end = Math.min(bytes.length, offset + len);
+      return bytesToB64(bytes, offset, end);
+    },
+    outFree: function (id) { outputs.delete(id); return true; },
+
+    ifontConvert: function (items, opts) {
+      const srcFiles = items.map(it => {
+        const u8 = window.FB.inBytes(it.id);
+        return { name: it.name, buffer: u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) };
+      });
+      const res = window.iFontEngine.convert({
+        srcFiles,
+        mode: opts.mode || "single",
+        compatLayer: opts.compatLayer || "ios18",
+        outputFormat: opts.outputFormat || "ttc",
+        outputTemplate: opts.outputTemplate || "${fontName}UI",
+        offsets: {
+          weightOffset: opts.weightOffset || 0,
+          sizeOffset: opts.sizeOffset || 0,
+          lineHeightOffset: opts.lineHeightOffset || 0
+        }
+      }, function (level, text) {
+        emitLog("[iFont] " + text);
+      });
+      return {
+        files: res.outputs.map(o => {
+          const st = storeOutput(o.bytes);
+          return { name: o.name, id: st.id, length: st.length };
+        }),
+        metrics: res.metrics || null
+      };
+    },
+
+    inspectPingFang: function (inId) {
+      return window.PingFangTool.inspectPingFang(window.FB.inBytes(inId));
+    },
+    processPingFang: function (inId, opts) {
+      const res = window.PingFangTool.processPingFang(window.FB.inBytes(inId), {
+        scaleUPM: Boolean(opts.scaleUPM),
+        alignMode: opts.alignMode || "cn",
+        widthMode: opts.widthMode || "mid"
+      });
+      (res.logs || []).forEach(l => emitLog("[PingFang] " + l));
+      const st = storeOutput(res.bytes);
+      return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+    },
+
+    generateSFUI: function (inId) {
+      const res = window.SFUITool.convertToSFUI(window.FB.inBytes(inId));
+      (res.logs || []).forEach(l => emitLog("[SFUI] " + l));
+      const st = storeOutput(res.bytes);
+      return { id: st.id, length: st.length, logs: res.logs || [] };
+    },
+
+    inspectADT: function (inId) {
+      return window.ADTNumericTool.inspectADT(window.FB.inBytes(inId));
+    },
+    patchADT: function (appleId, sfuiId) {
+      const res = window.ADTNumericTool.patchADTNumeric(
+        window.FB.inBytes(appleId),
+        window.FB.inBytes(sfuiId)
+      );
+      (res.logs || []).forEach(l => emitLog("[ADT] " + l));
+      const st = storeOutput(res.bytes);
+      return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+    },
+
+    inspectStatusBar: function (inId) {
+      return window.StatusBarTool.inspectStatusBar(window.FB.inBytes(inId));
+    },
+    patchStatusBar: function (appleId, sfuiId) {
+      const res = window.StatusBarTool.patchStatusBar(
+        window.FB.inBytes(appleId),
+        window.FB.inBytes(sfuiId)
+      );
+      (res.logs || []).forEach(l => emitLog("[Battery] " + l));
+      const st = storeOutput(res.bytes);
+      return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+    }
+  };
+})();
+</script>
+</body>
+</html>

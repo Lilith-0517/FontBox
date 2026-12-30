@@ -33,6 +33,7 @@ struct TargetsView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    headerRow
                     backupHeroSection
                     MinimalDivider()
                     builtinSection
@@ -43,24 +44,7 @@ struct TargetsView: View {
                 .padding(.bottom, 32)
             }
             .background(MinimalPalette.paper.ignoresSafeArea())
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Text("目标与备份")
-                        .font(.system(size: 18, weight: .regular))
-                        .foregroundStyle(MinimalPalette.ink)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        addError = nil
-                        showAddCustom = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 14, weight: .regular))
-                    }
-                    .buttonStyle(.glass)
-                    .accessibilityLabel("添加路径")
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAddCustom) {
                 NavigationStack {
                     Form {
@@ -115,6 +99,28 @@ struct TargetsView: View {
                 }
             }
         }
+    }
+
+    private var headerRow: some View {
+        HStack(alignment: .center) {
+            Text("目标与备份")
+                .font(.system(size: 21, weight: .regular))
+                .foregroundStyle(MinimalPalette.ink)
+            Spacer()
+            Button {
+                MinimalMotion.tap(.light)
+                addError = nil
+                showAddCustom = true
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 14, weight: .regular))
+                    .frame(width: 24, height: 24)
+            }
+            .buttonStyle(.glass)
+            .accessibilityLabel("添加路径")
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 8)
     }
 
     private var backupHeroSection: some View {

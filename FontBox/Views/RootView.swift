@@ -10,8 +10,11 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            Tab("字体库", systemImage: "textformat") {
+            Tab("字体库", systemImage: "square.stack") {
                 LibraryView()
+            }
+            Tab("工坊", systemImage: "slider.horizontal.3") {
+                WorkshopView()
             }
             Tab("目标", systemImage: "folder") {
                 TargetsView()

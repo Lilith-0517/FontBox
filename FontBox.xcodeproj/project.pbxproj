@@ -14,9 +14,11 @@
 		EE1045287CAB0B43EA068B96 /* FontBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5BC9C61023201F9E47384F /* FontBackend.swift */; };
 		B190289C386223570655D243 /* LaraFontBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F765D322912179A1C90D19 /* LaraFontBackend.swift */; };
 		D4EB65A622CA66D589032238 /* FontPackStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */; };
+		7AAAD84A05376EDF714B477E /* FontToolBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331B0FA3D11EB04C044AC92C /* FontToolBridge.swift */; };
 		31D1C1C30355A948F71EDCBA /* MinimalTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539F186A190C836DFAC6363F /* MinimalTheme.swift */; };
 		7DBD2ECAE06051DC7F603F59 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E04DA8858069C25D2E4E05C /* RootView.swift */; };
 		EBA274A2CE32512CD8E3E35D /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */; };
+		BF8A808B27A24B92E8DD779A /* WorkshopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC2F90476C0C2D17E82D7FB /* WorkshopView.swift */; };
 		FAE81A86D5887807FD626127 /* PackDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0066C2CF7857959BF94748CC /* PackDetailView.swift */; };
 		88A7765D405E19626CA2E765 /* TargetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 803CE0061C45D52416B25157 /* TargetsView.swift */; };
 		22E8FD1D19E801164BF45044 /* LogConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447FF243BCE5D20FD04127F /* LogConsoleView.swift */; };
@@ -100,6 +102,7 @@
 		034CBF70102E01D28504C4B5 /* zero_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = DB89E28F88DD036A897E627B /* zero_s9_template.hwx */; };
 		95101DBABCB6502069D01118 /* zero_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 082D73B5D274B173A4873CC4 /* zero_template.hwx */; };
 		1ACC99B60EEB7304F67551A0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 567E49E062FF5A241D6C94C6 /* Assets.xcassets */; };
+		CC5EFA0EA03BF82C58D9EBFF /* FontTools in Resources */ = {isa = PBXBuildFile; fileRef = 7ACD8A29BFAAB43F4962A1A8 /* FontTools */; };
 		CCF2859F5F2AFF0600C6DBF9 /* libxpf.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 49E02E0A45B7F5F870858D06 /* libxpf.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -126,9 +129,11 @@
 		2B5BC9C61023201F9E47384F /* FontBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontBackend.swift"; sourceTree = "<group>"; };
 		81F765D322912179A1C90D19 /* LaraFontBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/LaraFontBackend.swift"; sourceTree = "<group>"; };
 		5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontPackStore.swift"; sourceTree = "<group>"; };
+		331B0FA3D11EB04C044AC92C /* FontToolBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontToolBridge.swift"; sourceTree = "<group>"; };
 		539F186A190C836DFAC6363F /* MinimalTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/MinimalTheme.swift"; sourceTree = "<group>"; };
 		3E04DA8858069C25D2E4E05C /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/RootView.swift"; sourceTree = "<group>"; };
 		E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/LibraryView.swift"; sourceTree = "<group>"; };
+		7BC2F90476C0C2D17E82D7FB /* WorkshopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/WorkshopView.swift"; sourceTree = "<group>"; };
 		0066C2CF7857959BF94748CC /* PackDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/PackDetailView.swift"; sourceTree = "<group>"; };
 		803CE0061C45D52416B25157 /* TargetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/TargetsView.swift"; sourceTree = "<group>"; };
 		8447FF243BCE5D20FD04127F /* LogConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/LogConsoleView.swift"; sourceTree = "<group>"; };
@@ -212,6 +217,7 @@
 		DB89E28F88DD036A897E627B /* zero_s9_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_s9_template.hwx"; sourceTree = "<group>"; };
 		082D73B5D274B173A4873CC4 /* zero_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_template.hwx"; sourceTree = "<group>"; };
 		567E49E062FF5A241D6C94C6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "FontBox/Assets.xcassets"; sourceTree = "<group>"; };
+		7ACD8A29BFAAB43F4962A1A8 /* FontTools */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "FontBox/Resources/FontTools"; sourceTree = "<group>"; };
 		49E02E0A45B7F5F870858D06 /* libxpf.dylib */ = {isa = PBXFileReference; lastKnownFileType = compiled.mach-o.dylib; path = "Vendor/lara-core/lib/libxpf.dylib"; sourceTree = "<group>"; };
 		DD3F17D58134F1FA7D3F873B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Config/Info.plist"; sourceTree = "<group>"; };
 		980836F79AC7BA2530FB31AD /* FontBox.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Config/FontBox.entitlements"; sourceTree = "<group>"; };
@@ -265,9 +271,11 @@
 				2B5BC9C61023201F9E47384F /* FontBackend.swift */,
 				81F765D322912179A1C90D19 /* LaraFontBackend.swift */,
 				5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */,
+				331B0FA3D11EB04C044AC92C /* FontToolBridge.swift */,
 				539F186A190C836DFAC6363F /* MinimalTheme.swift */,
 				3E04DA8858069C25D2E4E05C /* RootView.swift */,
 				E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */,
+				7BC2F90476C0C2D17E82D7FB /* WorkshopView.swift */,
 				0066C2CF7857959BF94748CC /* PackDetailView.swift */,
 				803CE0061C45D52416B25157 /* TargetsView.swift */,
 				8447FF243BCE5D20FD04127F /* LogConsoleView.swift */,
@@ -456,6 +464,7 @@
 				034CBF70102E01D28504C4B5 /* zero_s9_template.hwx in Resources */,
 				95101DBABCB6502069D01118 /* zero_template.hwx in Resources */,
 				1ACC99B60EEB7304F67551A0 /* Assets.xcassets in Resources */,
+				CC5EFA0EA03BF82C58D9EBFF /* FontTools in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -473,9 +482,11 @@
 				EE1045287CAB0B43EA068B96 /* FontBackend.swift in Sources */,
 				B190289C386223570655D243 /* LaraFontBackend.swift in Sources */,
 				D4EB65A622CA66D589032238 /* FontPackStore.swift in Sources */,
+				7AAAD84A05376EDF714B477E /* FontToolBridge.swift in Sources */,
 				31D1C1C30355A948F71EDCBA /* MinimalTheme.swift in Sources */,
 				7DBD2ECAE06051DC7F603F59 /* RootView.swift in Sources */,
 				EBA274A2CE32512CD8E3E35D /* LibraryView.swift in Sources */,
+				BF8A808B27A24B92E8DD779A /* WorkshopView.swift in Sources */,
 				FAE81A86D5887807FD626127 /* PackDetailView.swift in Sources */,
 				88A7765D405E19626CA2E765 /* TargetsView.swift in Sources */,
 				22E8FD1D19E801164BF45044 /* LogConsoleView.swift in Sources */,
@@ -567,7 +578,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "Config/FontBox.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
@@ -588,7 +599,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Vendor/lara-core/lib",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lz",
@@ -612,7 +623,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "Config/FontBox.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
@@ -633,7 +644,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Vendor/lara-core/lib",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lz",

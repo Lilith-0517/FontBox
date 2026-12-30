@@ -38,6 +38,7 @@ struct LibraryView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    headerRow
                     statusSection
                     MinimalDivider()
                     searchSection
@@ -50,31 +51,7 @@ struct LibraryView: View {
                 .padding(.bottom, 32)
             }
             .background(MinimalPalette.paper.ignoresSafeArea())
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        Text("FontBox")
-                            .font(.system(size: 19, weight: .regular))
-                            .tracking(0.3)
-                            .foregroundStyle(MinimalPalette.ink)
-                        Text(appVersionLabel)
-                            .font(.system(size: 9.5, weight: .regular))
-                            .tracking(1.1)
-                            .foregroundStyle(MinimalPalette.soft)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        MinimalMotion.tap(.light)
-                        showImporter = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 14, weight: .regular))
-                    }
-                    .buttonStyle(.glass)
-                    .accessibilityLabel("导入字体")
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .fileImporter(
                 isPresented: $showImporter,
                 allowedContentTypes: importTypes,
@@ -101,6 +78,34 @@ struct LibraryView: View {
                 Text("将从本地 Originals 备份写回所有已备份的系统原版字体，并清理缓存。")
             }
         }
+    }
+
+    private var headerRow: some View {
+        HStack(alignment: .center) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("FontBox")
+                    .font(.system(size: 21, weight: .regular))
+                    .tracking(0.3)
+                    .foregroundStyle(MinimalPalette.ink)
+                Text(appVersionLabel)
+                    .font(.system(size: 9.5, weight: .regular))
+                    .tracking(1.1)
+                    .foregroundStyle(MinimalPalette.soft)
+            }
+            Spacer()
+            Button {
+                MinimalMotion.tap(.light)
+                showImporter = true
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 14, weight: .regular))
+                    .frame(width: 24, height: 24)
+            }
+            .buttonStyle(.glass)
+            .accessibilityLabel("导入字体")
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 8)
     }
 
     private var statusSection: some View {

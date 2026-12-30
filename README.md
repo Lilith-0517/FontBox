@@ -18,6 +18,8 @@
    - 覆写前自动备份系统原版至 `Documents/FontBox/Originals/`，支持一键恢复全部或单个原版、支持 `ShareLink` 导出原版母版（如 `SFProRoundedStatusBar.ttf`），并支持添加其他受安全白名单校验的系统字体路径（自动拦截 Emoji / LastResort / 键盘关键字体）。
 
 ## 版本
+**V1.3.0 (build 5)** — 新增离线「工坊」Tab，内置整合 [huami1314/iFont](https://github.com/huami1314/iFont)（`ifont.sign.lc`，232 套变体模板）与 [ios27-font-guide](https://github.com/Lilith-0517/ios27-font-guide) 四件套工具（一键四件套全自动管线 + `iFont` / `PingFang` / `SFUI` / `ADTNumeric` / `SFProRoundedStatusBar` 分步工具，成品可直接存入字体库或导出）；同步修复真机反馈的左上角标题圆形玻璃裁切、右上角双层嵌套玻璃、详情页 `09:41` 数字重叠与底栏图标显示为「格式」文字的问题。
+
 **V1.2.0 (build 4)** — 界面全面改版为极简主义画廊风（单列标题一行+满宽内容、左竖线无框方案卡片、细圆环进度、细线滑点开关、原生 iOS 26/27 Liquid Glass 按钮/底栏/提示条）；首页字体方案收紧间距、移除冗余行并新增直达「应用」与「详情」按钮；发布 IPA 文件名带上版本号（`FontBox-v1.2.0.ipa`）。
 
 **V1.1.1 (build 3)** — 修复主屏应用名旧字体缓存清不掉（issue #2）：清缓存前先跑一次沙盒逃逸再删 MappedImageCache 三类标签缓存目录，逐项打日志、失败明确报错，不再静默报完成。
