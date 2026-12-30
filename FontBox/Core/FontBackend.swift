@@ -97,5 +97,5 @@ final class PreviewOnlyFontBackend: FontBackendProtocol {
 @MainActor
 final class FontBackendRegistry {
     static let shared = FontBackendRegistry()
-    var backend: FontBackendProtocol = PreviewOnlyFontBackend()
+    var backend: FontBackendProtocol = LaraFontBackend.shared
 }

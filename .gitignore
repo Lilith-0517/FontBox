@@ -7,3 +7,8 @@ DerivedData/
 *.xcuserdata
 xcuserdata/
 .swiftpm/
+
+# Decoded at build time from .b64 payloads
+Vendor/lara-core/**/*.hwx
+Vendor/lara-core/lib/libxpf.dylib
+FontBox/Assets.xcassets/AppIcon.appiconset/icon-1024.png
