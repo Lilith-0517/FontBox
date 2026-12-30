@@ -478,7 +478,7 @@ final class FontPackStore: ObservableObject {
         return backupURL
     }
 
-    func applyPack(_ pack: FontPack, selectedEntryIDs: Set<UUID>? = nil, clearCaches: Bool = true) async {
+    func applyPack(_ pack: FontPack, selectedEntryIDs: Set<UUID>? = nil, clearCaches: Bool = false) async {
         guard !isBusy else { return }
         let backend = FontBackendRegistry.shared.backend
         let targets = pack.entries.filter { entry in
@@ -496,22 +496,18 @@ final class FontPackStore: ObservableObject {
         busyProgress = 0.05
         defer { isBusy = false }
 
-        var appliedCount = 0
+        // Pre-validate & ensure original backups exist before entering the
+        // background VFS write loop (backups are only read once when absent).
+        var prepared: [(entry: FontPackEntry, targetPath: String, srcURL: URL, backupURL: URL)] = []
         var failedMessages: [String] = []
-        // All-or-nothing: remember every slot already overwritten so a
-        // later failure rolls the whole pack back to the originals.
-        var appliedSlots: [(targetPath: String, backupURL: URL, label: String)] = []
+        var appliedCount = 0
 
-        for (index, entry) in targets.enumerated() {
+        for entry in targets {
             guard let targetPath = entry.effectiveTargetPath else { continue }
-            busyTitle = "正在应用 \(entry.displayLabel) (\(index + 1)/\(targets.count))…"
-            busyProgress = Double(index) / Double(max(targets.count, 1))
-
             if let pathErr = FontSafetyPolicy.validateTargetPath(targetPath) {
                 failedMessages.append("\(entry.displayLabel)：\(pathErr)")
                 continue
             }
-
             let report = inspect(entry: entry, in: pack)
             if report.overallSeverity == .error {
                 let firstErr = report.items.first(where: { $0.severity == .error })?.message ?? "体检未通过"
@@ -519,54 +515,123 @@ final class FontPackStore: ObservableObject {
                 log("[Block] 拦截 \(entry.displayLabel)：\(firstErr)")
                 continue
             }
-
             do {
-                let srcURL = fileURL(for: entry, in: pack)
-                let srcData = try Data(contentsOf: srcURL)
-
-                // Step 1: backup original if not yet backed up
                 let backupURL = try backupSystemOriginal(targetPath: targetPath)
-                let origSize = ((try? fm.attributesOfItem(atPath: backupURL.path)[.size]) as? NSNumber)?.int64Value ?? Int64(srcData.count)
-                if Int64(srcData.count) > origSize {
-                    throw FontBackendError.operationFailed("体积超出原版（\(FontInspector.formatBytes(Int64(srcData.count))) > \(FontInspector.formatBytes(origSize))）")
-                }
-
-                // Step 2: overwrite via backend
-                try backend.overwriteSystemFile(at: targetPath, data: srcData)
-
-                // Step 3: readback verification
-                if let verify = try? backend.readSystemFile(at: targetPath), !verify.isEmpty {
-                    let prefixOK = verify.count >= srcData.count && verify.prefix(srcData.count) == srcData
-                    if !prefixOK {
-                        if let orig = try? Data(contentsOf: backupURL) {
-                            try? backend.overwriteSystemFile(at: targetPath, data: orig)
-                        }
-                        throw FontBackendError.operationFailed("写入后回读校验不一致，已自动回滚原版")
-                    }
-                }
-
-                appliedCount += 1
-                appliedSlots.append((targetPath, backupURL, entry.displayLabel))
-                log("[OK] 已应用 \(entry.displayLabel) → \(targetPath)")
+                let srcURL = fileURL(for: entry, in: pack)
+                prepared.append((entry, targetPath, srcURL, backupURL))
             } catch {
                 failedMessages.append("\(entry.displayLabel)：\(error.localizedDescription)")
-                log("[Error] 应用 \(entry.displayLabel) 失败：\(error.localizedDescription)")
+                log("[Error] 备份原版 \(entry.displayLabel) 失败：\(error.localizedDescription)")
             }
         }
 
-        if !failedMessages.isEmpty && !appliedSlots.isEmpty {
-            log("[Rollback] 有槽位失败，回滚已应用的 \(appliedSlots.count) 个字体…")
-            for slot in appliedSlots.reversed() {
-                if let orig = try? Data(contentsOf: slot.backupURL) {
-                    do {
-                        try backend.overwriteSystemFile(at: slot.targetPath, data: orig)
-                        log("[Rollback] 已恢复 \(slot.label)")
-                    } catch {
-                        log("[Rollback] 恢复 \(slot.label) 失败：\(error.localizedDescription)")
+        if let laraBackend = backend as? LaraFontBackend {
+            guard laraBackend.isReady else {
+                lastBanner = (true, FontBackendError.notReady.localizedDescription)
+                return
+            }
+            let items = prepared
+            let outcome: (appliedCount: Int, failures: [String], logs: [String]) = await withCheckedContinuation { cont in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    var okCount = 0
+                    var errs: [String] = []
+                    var outLogs: [String] = []
+                    var appliedSlots: [(targetPath: String, backupURL: URL, label: String)] = []
+                    let fm = FileManager.default
+
+                    for (index, item) in items.enumerated() {
+                        let progress = Double(index) / Double(max(items.count, 1))
+                        Task { @MainActor in
+                            self.busyTitle = "正在应用 \(item.entry.displayLabel) (\(index + 1)/\(items.count))…"
+                            self.busyProgress = progress
+                        }
+                        do {
+                            let srcData = try Data(contentsOf: item.srcURL)
+                            let origSize = ((try? fm.attributesOfItem(atPath: item.backupURL.path)[.size]) as? NSNumber)?.int64Value ?? Int64(srcData.count)
+                            if Int64(srcData.count) > origSize {
+                                throw FontBackendError.operationFailed("体积超出原版（\(FontInspector.formatBytes(Int64(srcData.count))) > \(FontInspector.formatBytes(origSize))）")
+                            }
+                            let beforeSize = LaraFontBackend.vfsFileSize(at: item.targetPath)
+                            try LaraFontBackend.vfsOverwriteFile(at: item.targetPath, data: srcData)
+                            let afterSize = LaraFontBackend.vfsFileSize(at: item.targetPath)
+                            if let beforeSize, let afterSize, afterSize != beforeSize {
+                                if let orig = try? Data(contentsOf: item.backupURL) {
+                                    try? LaraFontBackend.vfsOverwriteFile(at: item.targetPath, data: orig)
+                                }
+                                throw FontBackendError.operationFailed("写入后目标大小变化（\(beforeSize) → \(afterSize)），已自动回滚原版")
+                            }
+                            okCount += 1
+                            appliedSlots.append((item.targetPath, item.backupURL, item.entry.displayLabel))
+                            outLogs.append("[OK] 已应用 \(item.entry.displayLabel) → \(item.targetPath)")
+                        } catch {
+                            errs.append("\(item.entry.displayLabel)：\(error.localizedDescription)")
+                            outLogs.append("[Error] 应用 \(item.entry.displayLabel) 失败：\(error.localizedDescription)")
+                        }
                     }
+
+                    if !errs.isEmpty && !appliedSlots.isEmpty {
+                        outLogs.append("[Rollback] 有槽位失败，回滚已应用的 \(appliedSlots.count) 个字体…")
+                        for slot in appliedSlots.reversed() {
+                            if let orig = try? Data(contentsOf: slot.backupURL) {
+                                do {
+                                    try LaraFontBackend.vfsOverwriteFile(at: slot.targetPath, data: orig)
+                                    outLogs.append("[Rollback] 已恢复 \(slot.label)")
+                                } catch {
+                                    outLogs.append("[Rollback] 恢复 \(slot.label) 失败：\(error.localizedDescription)")
+                                }
+                            }
+                        }
+                        okCount = 0
+                    }
+
+                    cont.resume(returning: (okCount, errs, outLogs))
                 }
             }
-            appliedCount = 0
+            for line in outcome.logs { log(line) }
+            failedMessages.append(contentsOf: outcome.failures)
+            appliedCount = outcome.appliedCount
+        } else {
+            var appliedSlots: [(targetPath: String, backupURL: URL, label: String)] = []
+            for (index, item) in prepared.enumerated() {
+                busyTitle = "正在应用 \(item.entry.displayLabel) (\(index + 1)/\(prepared.count))…"
+                busyProgress = Double(index) / Double(max(prepared.count, 1))
+                do {
+                    let srcData = try Data(contentsOf: item.srcURL)
+                    let origSize = ((try? fm.attributesOfItem(atPath: item.backupURL.path)[.size]) as? NSNumber)?.int64Value ?? Int64(srcData.count)
+                    if Int64(srcData.count) > origSize {
+                        throw FontBackendError.operationFailed("体积超出原版（\(FontInspector.formatBytes(Int64(srcData.count))) > \(FontInspector.formatBytes(origSize))）")
+                    }
+                    let beforeSize = backend.systemFileSize(at: item.targetPath)
+                    try backend.overwriteSystemFile(at: item.targetPath, data: srcData)
+                    let afterSize = backend.systemFileSize(at: item.targetPath)
+                    if let beforeSize, let afterSize, afterSize != beforeSize {
+                        if let orig = try? Data(contentsOf: item.backupURL) {
+                            try? backend.overwriteSystemFile(at: item.targetPath, data: orig)
+                        }
+                        throw FontBackendError.operationFailed("写入后目标大小变化（\(beforeSize) → \(afterSize)），已自动回滚原版")
+                    }
+                    appliedCount += 1
+                    appliedSlots.append((item.targetPath, item.backupURL, item.entry.displayLabel))
+                    log("[OK] 已应用 \(item.entry.displayLabel) → \(item.targetPath)")
+                } catch {
+                    failedMessages.append("\(item.entry.displayLabel)：\(error.localizedDescription)")
+                    log("[Error] 应用 \(item.entry.displayLabel) 失败：\(error.localizedDescription)")
+                }
+            }
+            if !failedMessages.isEmpty && !appliedSlots.isEmpty {
+                log("[Rollback] 有槽位失败，回滚已应用的 \(appliedSlots.count) 个字体…")
+                for slot in appliedSlots.reversed() {
+                    if let orig = try? Data(contentsOf: slot.backupURL) {
+                        do {
+                            try backend.overwriteSystemFile(at: slot.targetPath, data: orig)
+                            log("[Rollback] 已恢复 \(slot.label)")
+                        } catch {
+                            log("[Rollback] 恢复 \(slot.label) 失败：\(error.localizedDescription)")
+                        }
+                    }
+                }
+                appliedCount = 0
+            }
         }
 
         busyProgress = 0.92
@@ -618,9 +683,6 @@ final class FontPackStore: ObservableObject {
             let data = try Data(contentsOf: sourceURL)
             _ = try backupSystemOriginal(targetPath: targetPath)
             try FontBackendRegistry.shared.backend.overwriteSystemFile(at: targetPath, data: data)
-            _ = try? FontBackendRegistry.shared.backend.clearFontCaches { [weak self] line in
-                Task { @MainActor in self?.log(line) }
-            }
             busyProgress = 1.0
             log("[OK] 自定义路径覆写成功：\(targetPath)")
             lastBanner = (false, "覆写成功，重载界面生效")
@@ -644,9 +706,6 @@ final class FontPackStore: ObservableObject {
 
         do {
             try FontBackendRegistry.shared.backend.overwriteSystemFile(at: targetPath, data: data)
-            _ = try? FontBackendRegistry.shared.backend.clearFontCaches { [weak self] line in
-                Task { @MainActor in self?.log(line) }
-            }
             busyProgress = 1.0
             log("[OK] 已恢复原版：\(targetPath)")
             lastBanner = (false, "已恢复原版，重载界面生效")
@@ -686,9 +745,6 @@ final class FontPackStore: ObservableObject {
             }
         }
         if okCount > 0 {
-            _ = try? FontBackendRegistry.shared.backend.clearFontCaches { [weak self] line in
-                Task { @MainActor in self?.log(line) }
-            }
             setActivePack(nil)
         }
         busyProgress = 1.0

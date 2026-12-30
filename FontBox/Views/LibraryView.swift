@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 struct LibraryView: View {
     @EnvironmentObject private var store: FontPackStore
-    @AppStorage("fontbox.autoClearOnApply") private var autoClearOnApply = true
+    @AppStorage("fontbox.autoClearOnApply") private var autoClearOnApply = false
     @State private var showImporter = false
     @State private var confirmRestoreAll = false
     @State private var searchText = ""

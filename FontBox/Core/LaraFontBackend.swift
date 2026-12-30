@@ -186,6 +186,15 @@ final class LaraFontBackend: FontBackendProtocol {
 
     func overwriteSystemFile(at path: String, data: Data) throws {
         guard isReady else { throw FontBackendError.notReady }
+        try Self.vfsOverwriteFile(at: path, data: data)
+    }
+
+    nonisolated static func vfsFileSize(at path: String) -> Int64? {
+        let size = path.withCString { vfs_filesize($0) }
+        return size > 0 ? size : nil
+    }
+
+    nonisolated static func vfsOverwriteFile(at path: String, data: Data) throws {
         if let problem = FontSafetyPolicy.validateTargetPath(path) {
             throw FontBackendError.operationFailed(problem)
         }
@@ -204,6 +213,12 @@ final class LaraFontBackend: FontBackendProtocol {
     // MARK: - Cache clear + respring
 
     func clearFontCaches(log: @escaping (String) -> Void) throws -> Int {
+        // iOS 27 (T8150 / MTE) panics with Kernel tag check fault when mixing
+        // VFS font writes and lazy sbx_escape(0) in the same apply flow (#3).
+        if ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 {
+            log("[cache] iOS 27 已跳过自动清缓存（不运行 sbx_escape、不删 MappedImageCache、不调用 lara_flush_font_caches），避免触发 Kernel tag check fault；注销重载即可生效")
+            return 0
+        }
         guard exploitReady else {
             log("[cache] 后端未初始化，无法清理主屏标签缓存")
             throw FontBackendError.notReady

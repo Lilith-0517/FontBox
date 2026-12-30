@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 struct PackDetailView: View {
     @EnvironmentObject private var store: FontPackStore
-    @AppStorage("fontbox.autoClearOnApply") private var autoClearOnApply = true
+    @AppStorage("fontbox.autoClearOnApply") private var autoClearOnApply = false
     let packID: UUID
 
     @State private var selectedEntryIDs: Set<UUID> = []
