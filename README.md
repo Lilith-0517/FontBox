@@ -18,14 +18,16 @@
    - 覆写前自动备份系统原版至 `Documents/FontBox/Originals/`，支持一键恢复全部或单个原版、支持 `ShareLink` 导出原版母版（如 `SFProRoundedStatusBar.ttf`），并支持添加其他受安全白名单校验的系统字体路径（自动拦截 Emoji / LastResort / 键盘关键字体）。
 
 ## 版本
+**V1.1.1 (build 3)** — 修复主屏应用名旧字体缓存清不掉（issue #2）：清缓存前先跑一次沙盒逃逸再删 MappedImageCache 三类标签缓存目录，逐项打日志、失败明确报错，不再静默报完成。
+
 **V1.1.0 (build 2)** — 首个带真实写入后端的版本。
 
 ## 后端
 `FontBox/Core/LaraFontBackend.swift` 实现 `FontBackendProtocol` 6 个方法，底层是
 vendored 的 [Eld3rly/lara-f2](https://github.com/Eld3rly/lara-f2) `v2.0.4-build124`
 核心（`Vendor/lara-core/`，含 MTE 延后卸载保护与 42-bit aperture 修复，出处见
-`Vendor/lara-core/NOTICE.md`）。只走 VFS-only 路径（exploit + `vfs_init` +
-`vfs_overwritefile`），不跑沙盒逃逸；初始化先拉取签名 offsets profile（首次需联网）。
+`Vendor/lara-core/NOTICE.md`）。字体覆写走 VFS 路径（exploit + `vfs_init` +
+`vfs_overwritefile`）；清主屏标签缓存时才懒跑一次沙盒逃逸（缓存目录在沙盒外、VFS 无 unlink）；初始化先拉取签名 offsets profile（首次需联网）。
 退后台/注销前自动挂起 carrier、回前台恢复，避免 panic。整个 App 按 AGPL-3.0 发布
 （见 `LICENSE`）。
 

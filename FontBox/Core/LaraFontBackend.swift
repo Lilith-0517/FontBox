@@ -5,10 +5,10 @@
 //  Real FontBackendProtocol implementation on top of the vendored
 //  Eld3rly/lara-f2 v2.0.4-build124 core (Vendor/lara-core).
 //
-//  VFS-only: runs the ANE exploit + vfs_init and overwrites font files
-//  through vfs_overwritefile. Sandbox escape / RemoteCall are never
-//  started — on A19 Pro (MTE) the VFS path is the stable one, and font
-//  replacement does not need more.
+//  Font overwrite is VFS-only: ANE exploit + vfs_init + vfs_overwritefile.
+//  Sandbox escape runs lazily, once, only when clearing the SpringBoard
+//  label caches — those live outside the sandbox and VFS has no unlink,
+//  so plain FileManager deletion needs the escape first (issue #2).
 //
 
 import Foundation
@@ -39,6 +39,7 @@ final class LaraFontBackend: FontBackendProtocol {
     private(set) var exploitReady = false
     private(set) var vfsReady = false
     private var carrierSuspended = false
+    private var sbxEscaped = false
     private var initializing = false
     private var lastLifecycleRaw = -1
     private let sceneResume = SceneResume()
@@ -203,29 +204,74 @@ final class LaraFontBackend: FontBackendProtocol {
     // MARK: - Cache clear + respring
 
     func clearFontCaches(log: @escaping (String) -> Void) throws -> Int {
+        guard exploitReady else {
+            log("[cache] 后端未初始化，无法清理主屏标签缓存")
+            throw FontBackendError.notReady
+        }
+        // The label caches sit outside the sandbox and VFS has no unlink,
+        // so escape once before touching them. sbx_escape(0) resolves our
+        // own proc internally and is itself once-guarded; 0 = success.
+        if !sbxEscaped {
+            LogSink.shared.set { line in
+                Task { @MainActor in log(line) }
+            }
+            sbx_setlogcallback { cstr in
+                guard let cstr else { return }
+                LogSink.shared.emit(String(cString: cstr))
+            }
+            log("[cache] 沙盒逃逸（清主屏标签缓存需要）…")
+            let r = sbx_escape(0)
+            LogSink.shared.set(nil)
+            guard r == 0 else {
+                log("[cache] 沙盒逃逸失败（sbx_escape=\(r)），主屏标签缓存未清理")
+                throw FontBackendError.operationFailed(
+                    "沙盒逃逸失败（sbx_escape=\(r)），主屏应用名缓存没清掉。重启手机后重新初始化再试。")
+            }
+            sbxEscaped = true
+            log("[cache] 沙盒逃逸完成")
+        }
+
         let base = "/var/mobile/Library/Caches/MappedImageCache"
         let prefixes = [
             "com.apple.springboard-ContentCache_",
             "com.apple.springboard-LegibilityCache_",
             "PosterLegibilityKit-",
         ]
-        func matchingDirs() -> [String] {
-            let items = (try? FileManager.default.contentsOfDirectory(atPath: base)) ?? []
+        func matchingDirs() throws -> [String] {
+            let items = try FileManager.default.contentsOfDirectory(atPath: base)
             return items.filter { name in prefixes.contains { name.hasPrefix($0) } }
         }
-        let before = matchingDirs()
-        // lara's helper deletes the same three prefixes and kills
-        // fontd/fontservicesd/fontd2 so they reload the new fonts.
-        lara_flush_font_caches()
+        let before: [String]
+        do {
+            before = try matchingDirs()
+        } catch {
+            log("[cache] 读取 \(base) 失败：\(error.localizedDescription)")
+            throw FontBackendError.operationFailed(
+                "读不到主屏缓存目录：\(error.localizedDescription)")
+        }
+        log("[cache] 找到 \(before.count) 个主屏标签缓存目录")
         var removed = 0
-        for name in matchingDirs() {
-            if (try? FileManager.default.removeItem(atPath: "\(base)/\(name)")) != nil {
+        var failures: [String] = []
+        for name in before {
+            do {
+                try FileManager.default.removeItem(atPath: "\(base)/\(name)")
                 removed += 1
+                log("[cache] 已删除 \(name)")
+            } catch {
+                failures.append(name)
+                log("[cache] 删除 \(name) 失败：\(error.localizedDescription)")
             }
         }
-        let total = max(before.count - matchingDirs().count, removed)
-        log("[cache] MappedImageCache 清理 \(total) 个目录，已通知 fontd 重载")
-        return total
+        // Kills fontd/fontservicesd/fontd2 so they reload the new fonts;
+        // its own label-cache pass now also works post-escape.
+        lara_flush_font_caches()
+        let remaining = (try? matchingDirs().count) ?? -1
+        log("[cache] MappedImageCache 删除 \(removed)/\(before.count) 个目录，剩余 \(remaining < 0 ? "未知" : "\(remaining)") 个，已通知 fontd 重载")
+        if !failures.isEmpty || remaining > 0 {
+            throw FontBackendError.operationFailed(
+                "主屏标签缓存没清干净：删除 \(removed)/\(before.count)，剩余 \(remaining) 个（\(failures.joined(separator: "、"))）。注销后主屏应用名可能仍是旧字体。")
+        }
+        return removed
     }
 
     func requestUIReload(log: @escaping (String) -> Void) throws {
