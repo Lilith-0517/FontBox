@@ -1,5 +1,7 @@
 # FontBox
 
+![Build FontBox IPA](https://github.com/Lilith-0517/FontBox/actions/workflows/build.yml/badge.svg?branch=main)
+
 纯 SwiftUI 编写的 iOS 27 字体库管理、体检、预览与打包框架（零第三方依赖），围绕 iOS 27 字体四件套设计：
 
 - **中文全局**：`/System/Library/PrivateFrameworks/FontServices.framework/CorePrivate/PingFangUI.ttc`
