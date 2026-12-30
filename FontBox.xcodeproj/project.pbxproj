@@ -12,28 +12,208 @@
 		1E6F40BC6B833D6F827B9E42 /* FontInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EF05B500C428F15BE39A8A0 /* FontInspector.swift */; };
 		2A2EA5C0BAD4A37D157C03DC /* FontZipExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78516F782A3A4EBAED111889 /* FontZipExtractor.swift */; };
 		EE1045287CAB0B43EA068B96 /* FontBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5BC9C61023201F9E47384F /* FontBackend.swift */; };
+		B190289C386223570655D243 /* LaraFontBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F765D322912179A1C90D19 /* LaraFontBackend.swift */; };
 		D4EB65A622CA66D589032238 /* FontPackStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */; };
 		7DBD2ECAE06051DC7F603F59 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E04DA8858069C25D2E4E05C /* RootView.swift */; };
 		EBA274A2CE32512CD8E3E35D /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */; };
 		FAE81A86D5887807FD626127 /* PackDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0066C2CF7857959BF94748CC /* PackDetailView.swift */; };
 		88A7765D405E19626CA2E765 /* TargetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 803CE0061C45D52416B25157 /* TargetsView.swift */; };
 		22E8FD1D19E801164BF45044 /* LogConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8447FF243BCE5D20FD04127F /* LogConsoleView.swift */; };
+		BC112C07D928EAC118A5C5FB /* RemoteProfileUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FFF6A48782CB0AB8EFF420 /* RemoteProfileUpdater.swift */; };
+		B8E8576E5E4AE1DF88333022 /* SceneResume.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC021C0E1A2E1BEB5CC8AF8D /* SceneResume.swift */; };
+		2187A69BB8A2DBEA392F8BF8 /* RespringView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A271057341D4798F499F92FD /* RespringView.swift */; };
+		45E058A1313D7D78E50D79C4 /* RemoteCall.m in Sources */ = {isa = PBXBuildFile; fileRef = DCA331F8559D645EBEE2E519 /* RemoteCall.m */; };
+		D872FCDD428FB8F759BFA0D8 /* exc.m in Sources */ = {isa = PBXBuildFile; fileRef = 315CAAEA40AE08D9241CF644 /* exc.m */; };
+		965F3294ED496A161FB4A6A1 /* findcachedataoff.m in Sources */ = {isa = PBXBuildFile; fileRef = D6BD56100CA4785CC36A3C3D /* findcachedataoff.m */; };
+		38569CF9B6EAC2F3A0676716 /* pac.m in Sources */ = {isa = PBXBuildFile; fileRef = D06F8C8B6E21F4793F13EA5B /* pac.m */; };
+		1C0DF655D82E1730110458A0 /* thread.m in Sources */ = {isa = PBXBuildFile; fileRef = 68B5EC58329C646E9F603EA0 /* thread.m */; };
+		95A81C553046CDCFE00912CF /* vm.m in Sources */ = {isa = PBXBuildFile; fileRef = 0770A5F2D2D5C4069E296A03 /* vm.m */; };
+		39E7F7CF54A2BCB03ACAAED1 /* decrypt.m in Sources */ = {isa = PBXBuildFile; fileRef = 0CB38B8576F0C157B13AAE30 /* decrypt.m */; };
+		E266A88296009BB04DB70B37 /* diagclean.m in Sources */ = {isa = PBXBuildFile; fileRef = FFEE5D08BDC13569F12EA8A3 /* diagclean.m */; };
+		6123397B19C8703F47DA3D1E /* krw_bridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 883A187414DA8D66E23B6C45 /* krw_bridge.m */; };
+		19BE898F02E3DC210297E2B5 /* libkrw.m in Sources */ = {isa = PBXBuildFile; fileRef = 53083ADD1E68C1E2411CB22F /* libkrw.m */; };
+		6673A0093F18543C7C6C87BF /* offsets.m in Sources */ = {isa = PBXBuildFile; fileRef = 26BE6BABEBEEFD969C951D43 /* offsets.m */; };
+		25C8BE2A83AD1C3072B5C135 /* offsets_profile.m in Sources */ = {isa = PBXBuildFile; fileRef = E98EB2639F08524CB698CD48 /* offsets_profile.m */; };
+		968CD9134732CA5733E4F3A2 /* ota.m in Sources */ = {isa = PBXBuildFile; fileRef = DA9CB4AC08032F9173D29170 /* ota.m */; };
+		285A22D08F35CE60C63E96C8 /* MarketplaceEnablerPort.m in Sources */ = {isa = PBXBuildFile; fileRef = B8C9DE5EA961769D16372535 /* MarketplaceEnablerPort.m */; };
+		A9EF9221D14BEE65EE6E98D6 /* apfs.m in Sources */ = {isa = PBXBuildFile; fileRef = 8B19354E9059CAE65E99A227 /* apfs.m */; };
+		F194C9CE4120CA54B6B000F2 /* rc.m in Sources */ = {isa = PBXBuildFile; fileRef = C6CD4ACFE4FD71302EA7CFBA /* rc.m */; };
+		D45BD03EBFBA4EAEDA0439B1 /* sbx.m in Sources */ = {isa = PBXBuildFile; fileRef = 349C1316402295E0D6D2FEF2 /* sbx.m */; };
+		87D9A179EEBEFFD8566B5892 /* vfs.m in Sources */ = {isa = PBXBuildFile; fileRef = 9394ACEDEB7E6924ECF3A7FC /* vfs.m */; };
+		F06B4B3A832B367A08CAC9C3 /* vnode.m in Sources */ = {isa = PBXBuildFile; fileRef = 8D550A8D97D095FC53DE3655 /* vnode.m */; };
+		2996E36B947DA4DF69B1DFF5 /* persistence.m in Sources */ = {isa = PBXBuildFile; fileRef = 2C0B20BF2979B3D21732A937 /* persistence.m */; };
+		80CCE37EE35845D199A650E2 /* rctest.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C881AA1F12A9BBC10B618EA /* rctest.m */; };
+		120B97DF6AF72C700A1C31E0 /* screentime.m in Sources */ = {isa = PBXBuildFile; fileRef = D10CE9DA63A6CE8E69858409 /* screentime.m */; };
+		6695AC65C2B245081A870D0A /* terminus_backend.m in Sources */ = {isa = PBXBuildFile; fileRef = EFC7A4E9798EACD4283E6105 /* terminus_backend.m */; };
+		2B6AE1AC9063BE529C8173D5 /* terminus_api.m in Sources */ = {isa = PBXBuildFile; fileRef = 16578B1E61DFE90B55BC31AD /* terminus_api.m */; };
+		A4A8CF3E25B16789B5C0EACB /* terminus_core.m in Sources */ = {isa = PBXBuildFile; fileRef = BD1C5B2B2CEC08DC701011FD /* terminus_core.m */; };
+		46DCC1B594931DE67407BA4E /* terminus_core_ane_read.m in Sources */ = {isa = PBXBuildFile; fileRef = 02E604A4F372483374B105A4 /* terminus_core_ane_read.m */; };
+		2D9370D9F10A9393E5D49D0D /* terminus_core_ane_write.m in Sources */ = {isa = PBXBuildFile; fileRef = 40F10F58706F079C056ECA32 /* terminus_core_ane_write.m */; };
+		F903455AA5AD3359DA734F51 /* terminus_core_api.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C9CBB30F8011EA9DA34E4E1 /* terminus_core_api.m */; };
+		69F8B40D937060CDCE488966 /* terminus_core_bulk.m in Sources */ = {isa = PBXBuildFile; fileRef = B2E1871F7AE93AE6294DB6D7 /* terminus_core_bulk.m */; };
+		9878916E3A450C0C71BB7CA9 /* terminus_core_private.m in Sources */ = {isa = PBXBuildFile; fileRef = FB6020CE1328D59AA46254E3 /* terminus_core_private.m */; };
+		F8D44FD5B2EDC4A24B250FEB /* terminus_core_socket.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0FDD26E6ABEE893A77AB45 /* terminus_core_socket.m */; };
+		361ECE3EC2DABA45481F55EA /* terminus_core_util.m in Sources */ = {isa = PBXBuildFile; fileRef = 89311BDE9FE54624B86102F5 /* terminus_core_util.m */; };
+		342F3BE96C24C2CB54F3240B /* terminus_hwx_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = 28E193E958F179A9D91B4C27 /* terminus_hwx_layout.m */; };
+		87DDD8E028F27819CE831933 /* terminus_kernel_layout.c in Sources */ = {isa = PBXBuildFile; fileRef = 5B242A5FC11291495C3ABC31 /* terminus_kernel_layout.c */; };
+		71912896A9C11957A5136FFD /* terminus_profile_bridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 7D1BE933D1DB1F4843699D29 /* terminus_profile_bridge.m */; };
+		CFB7FE839AC4523CBF5A439F /* terminus_rc_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B8BEC0F0E1DE25FFFFDB2A0 /* terminus_rc_layout.m */; };
+		ED72686A3F10EC3B664430A1 /* terminus_target.m in Sources */ = {isa = PBXBuildFile; fileRef = 3BCD4176D2590FD04B333B4B /* terminus_target.m */; };
+		DC30EF2B1BB8C9B21137A226 /* terminus_target_profile.m in Sources */ = {isa = PBXBuildFile; fileRef = AC5038C1626D100F52E299A5 /* terminus_target_profile.m */; };
+		64D2C1AC9DEE5742FF14D5C4 /* terminus_transport.m in Sources */ = {isa = PBXBuildFile; fileRef = 895036583EC111604CC5EFFF /* terminus_transport.m */; };
+		97CEF371AA6B672A9BE962E6 /* utils.m in Sources */ = {isa = PBXBuildFile; fileRef = 1733230A067445F954CC2E24 /* utils.m */; };
+		2465C0B363A8D25A0BA044B5 /* f2leak_tpl.hwx in Resources */ = {isa = PBXBuildFile; fileRef = FDC8960B516080DFF9FAD8A3 /* f2leak_tpl.hwx */; };
+		6BF34F2FE02872EE0CB7BB55 /* f2leak_tpl_h13.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A9FA2860AAB7174FD92C3357 /* f2leak_tpl_h13.hwx */; };
+		77B0CDC543767E769CDFE682 /* f2leak_tpl_h14.hwx in Resources */ = {isa = PBXBuildFile; fileRef = FC36D28AB84FD1471AB0A215 /* f2leak_tpl_h14.hwx */; };
+		6188B96C5E9368AA21AEAB31 /* f2leak_tpl_h15.hwx in Resources */ = {isa = PBXBuildFile; fileRef = ECA79107F1A4CF6E5EB88EC9 /* f2leak_tpl_h15.hwx */; };
+		F30106C95590F0519D712CFD /* f2leak_tpl_h16.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 0D5FF6FE42B4747AE2C393AC /* f2leak_tpl_h16.hwx */; };
+		E463EB4A20288ED5011B678F /* f2leak_tpl_h18.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A6D1A567782F66443FD65FC2 /* f2leak_tpl_h18.hwx */; };
+		2A271D6A40AFAE97DB1555D6 /* kaslr_benign.hwx in Resources */ = {isa = PBXBuildFile; fileRef = EC989E69FBDFEDAC1EE60CAA /* kaslr_benign.hwx */; };
+		53D4502B713042A62F60942F /* kaslr_benign_h13.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 1CB0366E4DBB5101E52FFD06 /* kaslr_benign_h13.hwx */; };
+		097D58EF578A4814A8515E11 /* kaslr_benign_h14.hwx in Resources */ = {isa = PBXBuildFile; fileRef = F1F70E0981C866568FBD46D9 /* kaslr_benign_h14.hwx */; };
+		A43AD322279722DB7928D0A9 /* kaslr_benign_h15.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 71664161521A3DAA2B9748CB /* kaslr_benign_h15.hwx */; };
+		67CF9B71FB842920589D3335 /* kaslr_benign_h16.hwx in Resources */ = {isa = PBXBuildFile; fileRef = D595D5C9BF51186137A766C0 /* kaslr_benign_h16.hwx */; };
+		D3558AE04DC875A7A9E1B93B /* kaslr_benign_h18.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 3747911AF511C08AA8C6B6CD /* kaslr_benign_h18.hwx */; };
+		1DBED10D2FD2DD5C4A773FC7 /* leak23.hwx in Resources */ = {isa = PBXBuildFile; fileRef = F616C7309684DF161AAA8E4A /* leak23.hwx */; };
+		D9027A151076099BC3CF1391 /* leak23_h13.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 0D3C5FB14AA756BC80AC4A38 /* leak23_h13.hwx */; };
+		865FFC9A18176D2A47576719 /* leak23_h14.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 4FA3671E181ECD39BAE14332 /* leak23_h14.hwx */; };
+		CD7494E703307621D783D6CA /* leak23_h15.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 7EFB0D1601D046FFBC587275 /* leak23_h15.hwx */; };
+		FEC63B382CC127ED55FCA39A /* leak23_h16.hwx in Resources */ = {isa = PBXBuildFile; fileRef = BA4AC6E53EBA3AA696B82CD7 /* leak23_h16.hwx */; };
+		67AC17BF9252E3A8CE07224E /* leak23_h18.hwx in Resources */ = {isa = PBXBuildFile; fileRef = BC6EBE1A4A8E04A8527DEB56 /* leak23_h18.hwx */; };
+		43AF970EBCDFF1A54CA9C5FD /* read_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 8B1A86ABA385EBADD71775BD /* read_h12_template.hwx */; };
+		6E4113230940E2298A49B03C /* read_h13_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 84DA11DFA7370774BC9A5617 /* read_h13_template.hwx */; };
+		155609E6270C20830944EFE1 /* read_s10_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = E8419B82F83EA5272054E70D /* read_s10_template.hwx */; };
+		09C2B2E23BD87284ACB591D1 /* read_s4_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = DC67F07BBB4925E2ACF30D5F /* read_s4_template.hwx */; };
+		C557DBBDE39EC2708060B288 /* read_s5_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 661C3296850BA8834693FE9B /* read_s5_template.hwx */; };
+		41F9CE05AF26085567F758E9 /* read_s6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = E592C3FC3FEC60CFECC75675 /* read_s6_template.hwx */; };
+		F82E56C2187D0AE95F46D9C1 /* read_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 8FC4862A3F00661908553F1A /* read_s9_template.hwx */; };
+		DBB653E4764E91F16847E9A4 /* read_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = DD3C29913C7E7FBC10B33D30 /* read_template.hwx */; };
+		C1BC2A5A3301E4DE1AAC3170 /* write_exact6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = B5C0B450EEDD1366F1C71643 /* write_exact6_template.hwx */; };
+		48C5E77AB19AECDB9FB457E6 /* write_max_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 66924375FC70BD062AF7C132 /* write_max_template.hwx */; };
+		03CB3DA9371DB0B6074005DB /* zero_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = E4471D0866A8D8C50C596DAC /* zero_h12_template.hwx */; };
+		5B07904F250706166681B378 /* zero_h18_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A8677D4D807DBFF5DAD450C1 /* zero_h18_template.hwx */; };
+		75CD40EEC2108DA6454EB128 /* zero_s10_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 5795F8E51F7B720CFF3F21FC /* zero_s10_template.hwx */; };
+		475802D1634939F3400CA6AE /* zero_s4_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = C694C82E66E0DDF6A3EF0666 /* zero_s4_template.hwx */; };
+		724C39A06FD822DF0947E890 /* zero_s5_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = C04333423EE950B9E9E2890B /* zero_s5_template.hwx */; };
+		FC09B66BA7483E19E80675F5 /* zero_s6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = ED3180C090E24DFFF22B3465 /* zero_s6_template.hwx */; };
+		034CBF70102E01D28504C4B5 /* zero_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = DB89E28F88DD036A897E627B /* zero_s9_template.hwx */; };
+		95101DBABCB6502069D01118 /* zero_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 082D73B5D274B173A4873CC4 /* zero_template.hwx */; };
+		1ACC99B60EEB7304F67551A0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 567E49E062FF5A241D6C94C6 /* Assets.xcassets */; };
+		CCF2859F5F2AFF0600C6DBF9 /* libxpf.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 49E02E0A45B7F5F870858D06 /* libxpf.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F0AB04EE052351C80F3286E9 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				CCF2859F5F2AFF0600C6DBF9 /* libxpf.dylib in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		639E9A1E23B6DE7436C745F4 /* FontBox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FontBox.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		DD3F17D58134F1FA7D3F873B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		5282FB93F45B1B2962DCC049 /* FontBoxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBoxApp.swift"; sourceTree = "<group>"; };
-		0E26FF66798A484D1BE767D3 /* FontTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontTarget.swift"; sourceTree = "<group>"; };
-		8EF05B500C428F15BE39A8A0 /* FontInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontInspector.swift"; sourceTree = "<group>"; };
-		78516F782A3A4EBAED111889 /* FontZipExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontZipExtractor.swift"; sourceTree = "<group>"; };
-		2B5BC9C61023201F9E47384F /* FontBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBackend.swift"; sourceTree = "<group>"; };
-		5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontPackStore.swift"; sourceTree = "<group>"; };
-		3E04DA8858069C25D2E4E05C /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
-		E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryView.swift"; sourceTree = "<group>"; };
-		0066C2CF7857959BF94748CC /* PackDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PackDetailView.swift"; sourceTree = "<group>"; };
-		803CE0061C45D52416B25157 /* TargetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TargetsView.swift"; sourceTree = "<group>"; };
-		8447FF243BCE5D20FD04127F /* LogConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LogConsoleView.swift"; sourceTree = "<group>"; };
+		5282FB93F45B1B2962DCC049 /* FontBoxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/FontBoxApp.swift"; sourceTree = "<group>"; };
+		0E26FF66798A484D1BE767D3 /* FontTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontTarget.swift"; sourceTree = "<group>"; };
+		8EF05B500C428F15BE39A8A0 /* FontInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontInspector.swift"; sourceTree = "<group>"; };
+		78516F782A3A4EBAED111889 /* FontZipExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontZipExtractor.swift"; sourceTree = "<group>"; };
+		2B5BC9C61023201F9E47384F /* FontBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontBackend.swift"; sourceTree = "<group>"; };
+		81F765D322912179A1C90D19 /* LaraFontBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/LaraFontBackend.swift"; sourceTree = "<group>"; };
+		5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Core/FontPackStore.swift"; sourceTree = "<group>"; };
+		3E04DA8858069C25D2E4E05C /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/RootView.swift"; sourceTree = "<group>"; };
+		E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/LibraryView.swift"; sourceTree = "<group>"; };
+		0066C2CF7857959BF94748CC /* PackDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/PackDetailView.swift"; sourceTree = "<group>"; };
+		803CE0061C45D52416B25157 /* TargetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/TargetsView.swift"; sourceTree = "<group>"; };
+		8447FF243BCE5D20FD04127F /* LogConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FontBox/Views/LogConsoleView.swift"; sourceTree = "<group>"; };
+		F4FFF6A48782CB0AB8EFF420 /* RemoteProfileUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vendor/lara-core/RemoteProfileUpdater.swift"; sourceTree = "<group>"; };
+		CC021C0E1A2E1BEB5CC8AF8D /* SceneResume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vendor/lara-core/SceneResume.swift"; sourceTree = "<group>"; };
+		A271057341D4798F499F92FD /* RespringView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vendor/lara-core/RespringView.swift"; sourceTree = "<group>"; };
+		DCA331F8559D645EBEE2E519 /* RemoteCall.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/TaskRop/RemoteCall.m"; sourceTree = "<group>"; };
+		315CAAEA40AE08D9241CF644 /* exc.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/TaskRop/exc.m"; sourceTree = "<group>"; };
+		D6BD56100CA4785CC36A3C3D /* findcachedataoff.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/TaskRop/findcachedataoff.m"; sourceTree = "<group>"; };
+		D06F8C8B6E21F4793F13EA5B /* pac.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/TaskRop/pac.m"; sourceTree = "<group>"; };
+		68B5EC58329C646E9F603EA0 /* thread.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/TaskRop/thread.m"; sourceTree = "<group>"; };
+		0770A5F2D2D5C4069E296A03 /* vm.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/TaskRop/vm.m"; sourceTree = "<group>"; };
+		0CB38B8576F0C157B13AAE30 /* decrypt.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/decrypt.m"; sourceTree = "<group>"; };
+		FFEE5D08BDC13569F12EA8A3 /* diagclean.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/diagclean.m"; sourceTree = "<group>"; };
+		883A187414DA8D66E23B6C45 /* krw_bridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/krw_bridge.m"; sourceTree = "<group>"; };
+		53083ADD1E68C1E2411CB22F /* libkrw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/libkrw.m"; sourceTree = "<group>"; };
+		26BE6BABEBEEFD969C951D43 /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/offsets.m"; sourceTree = "<group>"; };
+		E98EB2639F08524CB698CD48 /* offsets_profile.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/offsets_profile.m"; sourceTree = "<group>"; };
+		DA9CB4AC08032F9173D29170 /* ota.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/ota.m"; sourceTree = "<group>"; };
+		B8C9DE5EA961769D16372535 /* MarketplaceEnablerPort.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/pe/MarketplaceEnablerPort.m"; sourceTree = "<group>"; };
+		8B19354E9059CAE65E99A227 /* apfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/pe/apfs.m"; sourceTree = "<group>"; };
+		C6CD4ACFE4FD71302EA7CFBA /* rc.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/pe/rc.m"; sourceTree = "<group>"; };
+		349C1316402295E0D6D2FEF2 /* sbx.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/pe/sbx.m"; sourceTree = "<group>"; };
+		9394ACEDEB7E6924ECF3A7FC /* vfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/pe/vfs.m"; sourceTree = "<group>"; };
+		8D550A8D97D095FC53DE3655 /* vnode.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/pe/vnode.m"; sourceTree = "<group>"; };
+		2C0B20BF2979B3D21732A937 /* persistence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/persistence.m"; sourceTree = "<group>"; };
+		5C881AA1F12A9BBC10B618EA /* rctest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/rctest.m"; sourceTree = "<group>"; };
+		D10CE9DA63A6CE8E69858409 /* screentime.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/screentime.m"; sourceTree = "<group>"; };
+		EFC7A4E9798EACD4283E6105 /* terminus_backend.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_backend.m"; sourceTree = "<group>"; };
+		16578B1E61DFE90B55BC31AD /* terminus_api.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_api.m"; sourceTree = "<group>"; };
+		BD1C5B2B2CEC08DC701011FD /* terminus_core.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core.m"; sourceTree = "<group>"; };
+		02E604A4F372483374B105A4 /* terminus_core_ane_read.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core_ane_read.m"; sourceTree = "<group>"; };
+		40F10F58706F079C056ECA32 /* terminus_core_ane_write.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core_ane_write.m"; sourceTree = "<group>"; };
+		4C9CBB30F8011EA9DA34E4E1 /* terminus_core_api.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core_api.m"; sourceTree = "<group>"; };
+		B2E1871F7AE93AE6294DB6D7 /* terminus_core_bulk.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core_bulk.m"; sourceTree = "<group>"; };
+		FB6020CE1328D59AA46254E3 /* terminus_core_private.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core_private.m"; sourceTree = "<group>"; };
+		AA0FDD26E6ABEE893A77AB45 /* terminus_core_socket.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core_socket.m"; sourceTree = "<group>"; };
+		89311BDE9FE54624B86102F5 /* terminus_core_util.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_core_util.m"; sourceTree = "<group>"; };
+		28E193E958F179A9D91B4C27 /* terminus_hwx_layout.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_hwx_layout.m"; sourceTree = "<group>"; };
+		5B242A5FC11291495C3ABC31 /* terminus_kernel_layout.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_kernel_layout.c"; sourceTree = "<group>"; };
+		7D1BE933D1DB1F4843699D29 /* terminus_profile_bridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_profile_bridge.m"; sourceTree = "<group>"; };
+		0B8BEC0F0E1DE25FFFFDB2A0 /* terminus_rc_layout.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_rc_layout.m"; sourceTree = "<group>"; };
+		3BCD4176D2590FD04B333B4B /* terminus_target.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_target.m"; sourceTree = "<group>"; };
+		AC5038C1626D100F52E299A5 /* terminus_target_profile.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_target_profile.m"; sourceTree = "<group>"; };
+		895036583EC111604CC5EFFF /* terminus_transport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/terminus_runtime/terminus_transport.m"; sourceTree = "<group>"; };
+		1733230A067445F954CC2E24 /* utils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Vendor/lara-core/kexploit/utils.m"; sourceTree = "<group>"; };
+		FDC8960B516080DFF9FAD8A3 /* f2leak_tpl.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/f2leak_tpl.hwx"; sourceTree = "<group>"; };
+		A9FA2860AAB7174FD92C3357 /* f2leak_tpl_h13.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/f2leak_tpl_h13.hwx"; sourceTree = "<group>"; };
+		FC36D28AB84FD1471AB0A215 /* f2leak_tpl_h14.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/f2leak_tpl_h14.hwx"; sourceTree = "<group>"; };
+		ECA79107F1A4CF6E5EB88EC9 /* f2leak_tpl_h15.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/f2leak_tpl_h15.hwx"; sourceTree = "<group>"; };
+		0D5FF6FE42B4747AE2C393AC /* f2leak_tpl_h16.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/f2leak_tpl_h16.hwx"; sourceTree = "<group>"; };
+		A6D1A567782F66443FD65FC2 /* f2leak_tpl_h18.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/f2leak_tpl_h18.hwx"; sourceTree = "<group>"; };
+		EC989E69FBDFEDAC1EE60CAA /* kaslr_benign.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/kaslr_benign.hwx"; sourceTree = "<group>"; };
+		1CB0366E4DBB5101E52FFD06 /* kaslr_benign_h13.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/kaslr_benign_h13.hwx"; sourceTree = "<group>"; };
+		F1F70E0981C866568FBD46D9 /* kaslr_benign_h14.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/kaslr_benign_h14.hwx"; sourceTree = "<group>"; };
+		71664161521A3DAA2B9748CB /* kaslr_benign_h15.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/kaslr_benign_h15.hwx"; sourceTree = "<group>"; };
+		D595D5C9BF51186137A766C0 /* kaslr_benign_h16.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/kaslr_benign_h16.hwx"; sourceTree = "<group>"; };
+		3747911AF511C08AA8C6B6CD /* kaslr_benign_h18.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/kaslr_benign_h18.hwx"; sourceTree = "<group>"; };
+		F616C7309684DF161AAA8E4A /* leak23.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/leak23.hwx"; sourceTree = "<group>"; };
+		0D3C5FB14AA756BC80AC4A38 /* leak23_h13.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/leak23_h13.hwx"; sourceTree = "<group>"; };
+		4FA3671E181ECD39BAE14332 /* leak23_h14.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/leak23_h14.hwx"; sourceTree = "<group>"; };
+		7EFB0D1601D046FFBC587275 /* leak23_h15.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/leak23_h15.hwx"; sourceTree = "<group>"; };
+		BA4AC6E53EBA3AA696B82CD7 /* leak23_h16.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/leak23_h16.hwx"; sourceTree = "<group>"; };
+		BC6EBE1A4A8E04A8527DEB56 /* leak23_h18.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/leak23_h18.hwx"; sourceTree = "<group>"; };
+		8B1A86ABA385EBADD71775BD /* read_h12_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_h12_template.hwx"; sourceTree = "<group>"; };
+		84DA11DFA7370774BC9A5617 /* read_h13_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_h13_template.hwx"; sourceTree = "<group>"; };
+		E8419B82F83EA5272054E70D /* read_s10_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_s10_template.hwx"; sourceTree = "<group>"; };
+		DC67F07BBB4925E2ACF30D5F /* read_s4_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_s4_template.hwx"; sourceTree = "<group>"; };
+		661C3296850BA8834693FE9B /* read_s5_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_s5_template.hwx"; sourceTree = "<group>"; };
+		E592C3FC3FEC60CFECC75675 /* read_s6_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_s6_template.hwx"; sourceTree = "<group>"; };
+		8FC4862A3F00661908553F1A /* read_s9_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_s9_template.hwx"; sourceTree = "<group>"; };
+		DD3C29913C7E7FBC10B33D30 /* read_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/read_template.hwx"; sourceTree = "<group>"; };
+		B5C0B450EEDD1366F1C71643 /* write_exact6_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/write_exact6_template.hwx"; sourceTree = "<group>"; };
+		66924375FC70BD062AF7C132 /* write_max_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/write_max_template.hwx"; sourceTree = "<group>"; };
+		E4471D0866A8D8C50C596DAC /* zero_h12_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_h12_template.hwx"; sourceTree = "<group>"; };
+		A8677D4D807DBFF5DAD450C1 /* zero_h18_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_h18_template.hwx"; sourceTree = "<group>"; };
+		5795F8E51F7B720CFF3F21FC /* zero_s10_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_s10_template.hwx"; sourceTree = "<group>"; };
+		C694C82E66E0DDF6A3EF0666 /* zero_s4_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_s4_template.hwx"; sourceTree = "<group>"; };
+		C04333423EE950B9E9E2890B /* zero_s5_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_s5_template.hwx"; sourceTree = "<group>"; };
+		ED3180C090E24DFFF22B3465 /* zero_s6_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_s6_template.hwx"; sourceTree = "<group>"; };
+		DB89E28F88DD036A897E627B /* zero_s9_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_s9_template.hwx"; sourceTree = "<group>"; };
+		082D73B5D274B173A4873CC4 /* zero_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Vendor/lara-core/kexploit/terminus_templates/zero_template.hwx"; sourceTree = "<group>"; };
+		567E49E062FF5A241D6C94C6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "FontBox/Assets.xcassets"; sourceTree = "<group>"; };
+		49E02E0A45B7F5F870858D06 /* libxpf.dylib */ = {isa = PBXFileReference; lastKnownFileType = compiled.mach-o.dylib; path = "Vendor/lara-core/lib/libxpf.dylib"; sourceTree = "<group>"; };
+		DD3F17D58134F1FA7D3F873B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Config/Info.plist"; sourceTree = "<group>"; };
+		980836F79AC7BA2530FB31AD /* FontBox.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Config/FontBox.entitlements"; sourceTree = "<group>"; };
+		54AB692117BA8E3738FF6D54 /* FontBox-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "FontBox/FontBox-Bridging-Header.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,6 +231,7 @@
 			isa = PBXGroup;
 			children = (
 				1F4464F9518C81D0BB2E4A99 /* FontBox */,
+				AA4969B211D51AF87F626DC3 /* Vendor */,
 				5619E268CFFE28118C19FC6A /* Config */,
 				00C45FD35CB0F9C5F764F070 /* Products */,
 			);
@@ -68,42 +249,116 @@
 			isa = PBXGroup;
 			children = (
 				DD3F17D58134F1FA7D3F873B /* Info.plist */,
+				980836F79AC7BA2530FB31AD /* FontBox.entitlements */,
 			);
-			path = Config;
 			sourceTree = "<group>";
 		};
 		1F4464F9518C81D0BB2E4A99 /* FontBox */ = {
 			isa = PBXGroup;
 			children = (
 				5282FB93F45B1B2962DCC049 /* FontBoxApp.swift */,
-				410188F9DC6E499FEC68BCF6 /* Core */,
-				58492F208780FA5EF3807E8F /* Views */,
-			);
-			path = FontBox;
-			sourceTree = "<group>";
-		};
-		410188F9DC6E499FEC68BCF6 /* Core */ = {
-			isa = PBXGroup;
-			children = (
 				0E26FF66798A484D1BE767D3 /* FontTarget.swift */,
 				8EF05B500C428F15BE39A8A0 /* FontInspector.swift */,
 				78516F782A3A4EBAED111889 /* FontZipExtractor.swift */,
 				2B5BC9C61023201F9E47384F /* FontBackend.swift */,
+				81F765D322912179A1C90D19 /* LaraFontBackend.swift */,
 				5AE1D94FA202835D3E69EF12 /* FontPackStore.swift */,
-			);
-			path = Core;
-			sourceTree = "<group>";
-		};
-		58492F208780FA5EF3807E8F /* Views */ = {
-			isa = PBXGroup;
-			children = (
 				3E04DA8858069C25D2E4E05C /* RootView.swift */,
 				E3129657AC3EBD8ED7885AC2 /* LibraryView.swift */,
 				0066C2CF7857959BF94748CC /* PackDetailView.swift */,
 				803CE0061C45D52416B25157 /* TargetsView.swift */,
 				8447FF243BCE5D20FD04127F /* LogConsoleView.swift */,
+				54AB692117BA8E3738FF6D54 /* FontBox-Bridging-Header.h */,
+				567E49E062FF5A241D6C94C6 /* Assets.xcassets */,
 			);
-			path = Views;
+			name = FontBox;
+			sourceTree = "<group>";
+		};
+		AA4969B211D51AF87F626DC3 /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				F4FFF6A48782CB0AB8EFF420 /* RemoteProfileUpdater.swift */,
+				CC021C0E1A2E1BEB5CC8AF8D /* SceneResume.swift */,
+				A271057341D4798F499F92FD /* RespringView.swift */,
+				DCA331F8559D645EBEE2E519 /* RemoteCall.m */,
+				315CAAEA40AE08D9241CF644 /* exc.m */,
+				D6BD56100CA4785CC36A3C3D /* findcachedataoff.m */,
+				D06F8C8B6E21F4793F13EA5B /* pac.m */,
+				68B5EC58329C646E9F603EA0 /* thread.m */,
+				0770A5F2D2D5C4069E296A03 /* vm.m */,
+				0CB38B8576F0C157B13AAE30 /* decrypt.m */,
+				FFEE5D08BDC13569F12EA8A3 /* diagclean.m */,
+				883A187414DA8D66E23B6C45 /* krw_bridge.m */,
+				53083ADD1E68C1E2411CB22F /* libkrw.m */,
+				26BE6BABEBEEFD969C951D43 /* offsets.m */,
+				E98EB2639F08524CB698CD48 /* offsets_profile.m */,
+				DA9CB4AC08032F9173D29170 /* ota.m */,
+				B8C9DE5EA961769D16372535 /* MarketplaceEnablerPort.m */,
+				8B19354E9059CAE65E99A227 /* apfs.m */,
+				C6CD4ACFE4FD71302EA7CFBA /* rc.m */,
+				349C1316402295E0D6D2FEF2 /* sbx.m */,
+				9394ACEDEB7E6924ECF3A7FC /* vfs.m */,
+				8D550A8D97D095FC53DE3655 /* vnode.m */,
+				2C0B20BF2979B3D21732A937 /* persistence.m */,
+				5C881AA1F12A9BBC10B618EA /* rctest.m */,
+				D10CE9DA63A6CE8E69858409 /* screentime.m */,
+				EFC7A4E9798EACD4283E6105 /* terminus_backend.m */,
+				16578B1E61DFE90B55BC31AD /* terminus_api.m */,
+				BD1C5B2B2CEC08DC701011FD /* terminus_core.m */,
+				02E604A4F372483374B105A4 /* terminus_core_ane_read.m */,
+				40F10F58706F079C056ECA32 /* terminus_core_ane_write.m */,
+				4C9CBB30F8011EA9DA34E4E1 /* terminus_core_api.m */,
+				B2E1871F7AE93AE6294DB6D7 /* terminus_core_bulk.m */,
+				FB6020CE1328D59AA46254E3 /* terminus_core_private.m */,
+				AA0FDD26E6ABEE893A77AB45 /* terminus_core_socket.m */,
+				89311BDE9FE54624B86102F5 /* terminus_core_util.m */,
+				28E193E958F179A9D91B4C27 /* terminus_hwx_layout.m */,
+				5B242A5FC11291495C3ABC31 /* terminus_kernel_layout.c */,
+				7D1BE933D1DB1F4843699D29 /* terminus_profile_bridge.m */,
+				0B8BEC0F0E1DE25FFFFDB2A0 /* terminus_rc_layout.m */,
+				3BCD4176D2590FD04B333B4B /* terminus_target.m */,
+				AC5038C1626D100F52E299A5 /* terminus_target_profile.m */,
+				895036583EC111604CC5EFFF /* terminus_transport.m */,
+				1733230A067445F954CC2E24 /* utils.m */,
+				FDC8960B516080DFF9FAD8A3 /* f2leak_tpl.hwx */,
+				A9FA2860AAB7174FD92C3357 /* f2leak_tpl_h13.hwx */,
+				FC36D28AB84FD1471AB0A215 /* f2leak_tpl_h14.hwx */,
+				ECA79107F1A4CF6E5EB88EC9 /* f2leak_tpl_h15.hwx */,
+				0D5FF6FE42B4747AE2C393AC /* f2leak_tpl_h16.hwx */,
+				A6D1A567782F66443FD65FC2 /* f2leak_tpl_h18.hwx */,
+				EC989E69FBDFEDAC1EE60CAA /* kaslr_benign.hwx */,
+				1CB0366E4DBB5101E52FFD06 /* kaslr_benign_h13.hwx */,
+				F1F70E0981C866568FBD46D9 /* kaslr_benign_h14.hwx */,
+				71664161521A3DAA2B9748CB /* kaslr_benign_h15.hwx */,
+				D595D5C9BF51186137A766C0 /* kaslr_benign_h16.hwx */,
+				3747911AF511C08AA8C6B6CD /* kaslr_benign_h18.hwx */,
+				F616C7309684DF161AAA8E4A /* leak23.hwx */,
+				0D3C5FB14AA756BC80AC4A38 /* leak23_h13.hwx */,
+				4FA3671E181ECD39BAE14332 /* leak23_h14.hwx */,
+				7EFB0D1601D046FFBC587275 /* leak23_h15.hwx */,
+				BA4AC6E53EBA3AA696B82CD7 /* leak23_h16.hwx */,
+				BC6EBE1A4A8E04A8527DEB56 /* leak23_h18.hwx */,
+				8B1A86ABA385EBADD71775BD /* read_h12_template.hwx */,
+				84DA11DFA7370774BC9A5617 /* read_h13_template.hwx */,
+				E8419B82F83EA5272054E70D /* read_s10_template.hwx */,
+				DC67F07BBB4925E2ACF30D5F /* read_s4_template.hwx */,
+				661C3296850BA8834693FE9B /* read_s5_template.hwx */,
+				E592C3FC3FEC60CFECC75675 /* read_s6_template.hwx */,
+				8FC4862A3F00661908553F1A /* read_s9_template.hwx */,
+				DD3C29913C7E7FBC10B33D30 /* read_template.hwx */,
+				B5C0B450EEDD1366F1C71643 /* write_exact6_template.hwx */,
+				66924375FC70BD062AF7C132 /* write_max_template.hwx */,
+				E4471D0866A8D8C50C596DAC /* zero_h12_template.hwx */,
+				A8677D4D807DBFF5DAD450C1 /* zero_h18_template.hwx */,
+				5795F8E51F7B720CFF3F21FC /* zero_s10_template.hwx */,
+				C694C82E66E0DDF6A3EF0666 /* zero_s4_template.hwx */,
+				C04333423EE950B9E9E2890B /* zero_s5_template.hwx */,
+				ED3180C090E24DFFF22B3465 /* zero_s6_template.hwx */,
+				DB89E28F88DD036A897E627B /* zero_s9_template.hwx */,
+				082D73B5D274B173A4873CC4 /* zero_template.hwx */,
+				49E02E0A45B7F5F870858D06 /* libxpf.dylib */,
+			);
+			name = Vendor;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -116,6 +371,7 @@
 				1CDF2F71A52B082132B04DFF /* Sources */,
 				CF5BDB0BEAFE176F9629192A /* Frameworks */,
 				C02F1309AF4906C92F1EAD44 /* Resources */,
+				F0AB04EE052351C80F3286E9 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -160,6 +416,43 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2465C0B363A8D25A0BA044B5 /* f2leak_tpl.hwx in Resources */,
+				6BF34F2FE02872EE0CB7BB55 /* f2leak_tpl_h13.hwx in Resources */,
+				77B0CDC543767E769CDFE682 /* f2leak_tpl_h14.hwx in Resources */,
+				6188B96C5E9368AA21AEAB31 /* f2leak_tpl_h15.hwx in Resources */,
+				F30106C95590F0519D712CFD /* f2leak_tpl_h16.hwx in Resources */,
+				E463EB4A20288ED5011B678F /* f2leak_tpl_h18.hwx in Resources */,
+				2A271D6A40AFAE97DB1555D6 /* kaslr_benign.hwx in Resources */,
+				53D4502B713042A62F60942F /* kaslr_benign_h13.hwx in Resources */,
+				097D58EF578A4814A8515E11 /* kaslr_benign_h14.hwx in Resources */,
+				A43AD322279722DB7928D0A9 /* kaslr_benign_h15.hwx in Resources */,
+				67CF9B71FB842920589D3335 /* kaslr_benign_h16.hwx in Resources */,
+				D3558AE04DC875A7A9E1B93B /* kaslr_benign_h18.hwx in Resources */,
+				1DBED10D2FD2DD5C4A773FC7 /* leak23.hwx in Resources */,
+				D9027A151076099BC3CF1391 /* leak23_h13.hwx in Resources */,
+				865FFC9A18176D2A47576719 /* leak23_h14.hwx in Resources */,
+				CD7494E703307621D783D6CA /* leak23_h15.hwx in Resources */,
+				FEC63B382CC127ED55FCA39A /* leak23_h16.hwx in Resources */,
+				67AC17BF9252E3A8CE07224E /* leak23_h18.hwx in Resources */,
+				43AF970EBCDFF1A54CA9C5FD /* read_h12_template.hwx in Resources */,
+				6E4113230940E2298A49B03C /* read_h13_template.hwx in Resources */,
+				155609E6270C20830944EFE1 /* read_s10_template.hwx in Resources */,
+				09C2B2E23BD87284ACB591D1 /* read_s4_template.hwx in Resources */,
+				C557DBBDE39EC2708060B288 /* read_s5_template.hwx in Resources */,
+				41F9CE05AF26085567F758E9 /* read_s6_template.hwx in Resources */,
+				F82E56C2187D0AE95F46D9C1 /* read_s9_template.hwx in Resources */,
+				DBB653E4764E91F16847E9A4 /* read_template.hwx in Resources */,
+				C1BC2A5A3301E4DE1AAC3170 /* write_exact6_template.hwx in Resources */,
+				48C5E77AB19AECDB9FB457E6 /* write_max_template.hwx in Resources */,
+				03CB3DA9371DB0B6074005DB /* zero_h12_template.hwx in Resources */,
+				5B07904F250706166681B378 /* zero_h18_template.hwx in Resources */,
+				75CD40EEC2108DA6454EB128 /* zero_s10_template.hwx in Resources */,
+				475802D1634939F3400CA6AE /* zero_s4_template.hwx in Resources */,
+				724C39A06FD822DF0947E890 /* zero_s5_template.hwx in Resources */,
+				FC09B66BA7483E19E80675F5 /* zero_s6_template.hwx in Resources */,
+				034CBF70102E01D28504C4B5 /* zero_s9_template.hwx in Resources */,
+				95101DBABCB6502069D01118 /* zero_template.hwx in Resources */,
+				1ACC99B60EEB7304F67551A0 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -175,12 +468,56 @@
 				1E6F40BC6B833D6F827B9E42 /* FontInspector.swift in Sources */,
 				2A2EA5C0BAD4A37D157C03DC /* FontZipExtractor.swift in Sources */,
 				EE1045287CAB0B43EA068B96 /* FontBackend.swift in Sources */,
+				B190289C386223570655D243 /* LaraFontBackend.swift in Sources */,
 				D4EB65A622CA66D589032238 /* FontPackStore.swift in Sources */,
 				7DBD2ECAE06051DC7F603F59 /* RootView.swift in Sources */,
 				EBA274A2CE32512CD8E3E35D /* LibraryView.swift in Sources */,
 				FAE81A86D5887807FD626127 /* PackDetailView.swift in Sources */,
 				88A7765D405E19626CA2E765 /* TargetsView.swift in Sources */,
 				22E8FD1D19E801164BF45044 /* LogConsoleView.swift in Sources */,
+				BC112C07D928EAC118A5C5FB /* RemoteProfileUpdater.swift in Sources */,
+				B8E8576E5E4AE1DF88333022 /* SceneResume.swift in Sources */,
+				2187A69BB8A2DBEA392F8BF8 /* RespringView.swift in Sources */,
+				45E058A1313D7D78E50D79C4 /* RemoteCall.m in Sources */,
+				D872FCDD428FB8F759BFA0D8 /* exc.m in Sources */,
+				965F3294ED496A161FB4A6A1 /* findcachedataoff.m in Sources */,
+				38569CF9B6EAC2F3A0676716 /* pac.m in Sources */,
+				1C0DF655D82E1730110458A0 /* thread.m in Sources */,
+				95A81C553046CDCFE00912CF /* vm.m in Sources */,
+				39E7F7CF54A2BCB03ACAAED1 /* decrypt.m in Sources */,
+				E266A88296009BB04DB70B37 /* diagclean.m in Sources */,
+				6123397B19C8703F47DA3D1E /* krw_bridge.m in Sources */,
+				19BE898F02E3DC210297E2B5 /* libkrw.m in Sources */,
+				6673A0093F18543C7C6C87BF /* offsets.m in Sources */,
+				25C8BE2A83AD1C3072B5C135 /* offsets_profile.m in Sources */,
+				968CD9134732CA5733E4F3A2 /* ota.m in Sources */,
+				285A22D08F35CE60C63E96C8 /* MarketplaceEnablerPort.m in Sources */,
+				A9EF9221D14BEE65EE6E98D6 /* apfs.m in Sources */,
+				F194C9CE4120CA54B6B000F2 /* rc.m in Sources */,
+				D45BD03EBFBA4EAEDA0439B1 /* sbx.m in Sources */,
+				87D9A179EEBEFFD8566B5892 /* vfs.m in Sources */,
+				F06B4B3A832B367A08CAC9C3 /* vnode.m in Sources */,
+				2996E36B947DA4DF69B1DFF5 /* persistence.m in Sources */,
+				80CCE37EE35845D199A650E2 /* rctest.m in Sources */,
+				120B97DF6AF72C700A1C31E0 /* screentime.m in Sources */,
+				6695AC65C2B245081A870D0A /* terminus_backend.m in Sources */,
+				2B6AE1AC9063BE529C8173D5 /* terminus_api.m in Sources */,
+				A4A8CF3E25B16789B5C0EACB /* terminus_core.m in Sources */,
+				46DCC1B594931DE67407BA4E /* terminus_core_ane_read.m in Sources */,
+				2D9370D9F10A9393E5D49D0D /* terminus_core_ane_write.m in Sources */,
+				F903455AA5AD3359DA734F51 /* terminus_core_api.m in Sources */,
+				69F8B40D937060CDCE488966 /* terminus_core_bulk.m in Sources */,
+				9878916E3A450C0C71BB7CA9 /* terminus_core_private.m in Sources */,
+				F8D44FD5B2EDC4A24B250FEB /* terminus_core_socket.m in Sources */,
+				361ECE3EC2DABA45481F55EA /* terminus_core_util.m in Sources */,
+				342F3BE96C24C2CB54F3240B /* terminus_hwx_layout.m in Sources */,
+				87DDD8E028F27819CE831933 /* terminus_kernel_layout.c in Sources */,
+				71912896A9C11957A5136FFD /* terminus_profile_bridge.m in Sources */,
+				CFB7FE839AC4523CBF5A439F /* terminus_rc_layout.m in Sources */,
+				ED72686A3F10EC3B664430A1 /* terminus_target.m in Sources */,
+				DC30EF2B1BB8C9B21137A226 /* terminus_target_profile.m in Sources */,
+				64D2C1AC9DEE5742FF14D5C4 /* terminus_transport.m in Sources */,
+				97CEF371AA6B672A9BE962E6 /* utils.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -193,9 +530,10 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				ENABLE_TESTABILITY = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				ONLY_ACTIVE_ARCH = NO;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -208,8 +546,11 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				ONLY_ACTIVE_ARCH = NO;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
@@ -218,25 +559,42 @@
 		112DB64EE5DD2663C7F9CA6C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = arm64;
+				ARCHS = arm64e;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Config/FontBox.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/lara-core",
+					"$(SRCROOT)/Vendor/lara-core/kexploit",
+					"$(SRCROOT)/Vendor/lara-core/headers",
+					"$(SRCROOT)/Vendor/lara-core/lib/choma",
+				);
 				INFOPLIST_FILE = "Config/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vendor/lara-core/lib",
+				);
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lz",
+					"-framework",
+					"IOKit",
+					"-lcompression",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.lilith.fontbox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OBJC_BRIDGING_HEADER = "FontBox/FontBox-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -245,25 +603,42 @@
 		1DD7FB0A527F4C0E67C68D57 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ARCHS = arm64;
+				ARCHS = arm64e;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Config/FontBox.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/lara-core",
+					"$(SRCROOT)/Vendor/lara-core/kexploit",
+					"$(SRCROOT)/Vendor/lara-core/headers",
+					"$(SRCROOT)/Vendor/lara-core/lib/choma",
+				);
 				INFOPLIST_FILE = "Config/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vendor/lara-core/lib",
+				);
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lz",
+					"-framework",
+					"IOKit",
+					"-lcompression",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.lilith.fontbox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OBJC_BRIDGING_HEADER = "FontBox/FontBox-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

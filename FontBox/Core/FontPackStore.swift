@@ -453,6 +453,9 @@ final class FontPackStore: ObservableObject {
 
         var appliedCount = 0
         var failedMessages: [String] = []
+        // All-or-nothing: remember every slot already overwritten so a
+        // later failure rolls the whole pack back to the originals.
+        var appliedSlots: [(targetPath: String, backupURL: URL, label: String)] = []
 
         for (index, entry) in targets.enumerated() {
             guard let targetPath = entry.effectiveTargetPath else { continue }
@@ -498,11 +501,27 @@ final class FontPackStore: ObservableObject {
                 }
 
                 appliedCount += 1
+                appliedSlots.append((targetPath, backupURL, entry.displayLabel))
                 log("[OK] 已应用 \(entry.displayLabel) → \(targetPath)")
             } catch {
                 failedMessages.append("\(entry.displayLabel)：\(error.localizedDescription)")
                 log("[Error] 应用 \(entry.displayLabel) 失败：\(error.localizedDescription)")
             }
+        }
+
+        if !failedMessages.isEmpty && !appliedSlots.isEmpty {
+            log("[Rollback] 有槽位失败，回滚已应用的 \(appliedSlots.count) 个字体…")
+            for slot in appliedSlots.reversed() {
+                if let orig = try? Data(contentsOf: slot.backupURL) {
+                    do {
+                        try backend.overwriteSystemFile(at: slot.targetPath, data: orig)
+                        log("[Rollback] 已恢复 \(slot.label)")
+                    } catch {
+                        log("[Rollback] 恢复 \(slot.label) 失败：\(error.localizedDescription)")
+                    }
+                }
+            }
+            appliedCount = 0
         }
 
         busyProgress = 0.92
