@@ -8,8 +8,10 @@ import UniformTypeIdentifiers
 
 struct LibraryView: View {
     @EnvironmentObject private var store: FontPackStore
+    @AppStorage("fontbox.autoClearOnApply") private var autoClearOnApply = true
     @State private var showImporter = false
     @State private var confirmRestoreAll = false
+    @State private var searchText = ""
 
     private var importTypes: [UTType] {
         var types: [UTType] = [.zip, .font]
@@ -21,22 +23,56 @@ struct LibraryView: View {
         return types
     }
 
+    private var filteredPacks: [FontPack] {
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return store.packs }
+        return store.packs.filter { $0.name.localizedCaseInsensitiveContains(q) }
+    }
+
+    private var appVersionLabel: String {
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+        return "V\(v)"
+    }
+
     var body: some View {
         NavigationStack {
-            List {
-                backendSection
-                packsSection
-                quickActionsSection
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    statusSection
+                    MinimalDivider()
+                    searchSection
+                    MinimalDivider()
+                    packsSection
+                    MinimalDivider()
+                    footerSection
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle("FontBox")
+            .background(MinimalPalette.paper.ignoresSafeArea())
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        Text("FontBox")
+                            .font(.system(size: 19, weight: .regular))
+                            .tracking(0.3)
+                            .foregroundStyle(MinimalPalette.ink)
+                        Text(appVersionLabel)
+                            .font(.system(size: 9.5, weight: .regular))
+                            .tracking(1.1)
+                            .foregroundStyle(MinimalPalette.soft)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        MinimalMotion.tap(.light)
                         showImporter = true
                     } label: {
-                        Label("导入字体", systemImage: "plus")
+                        Image(systemName: "plus")
+                            .font(.system(size: 14, weight: .regular))
                     }
+                    .buttonStyle(.glass)
+                    .accessibilityLabel("导入字体")
                 }
             }
             .fileImporter(
@@ -67,187 +103,237 @@ struct LibraryView: View {
         }
     }
 
-    private var backendSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(store.backendReady ? Color.green : Color.orange)
-                        .frame(width: 2.5, height: 14)
-                    Text(FontBackendRegistry.shared.backend.displayName)
-                        .font(.subheadline.weight(.semibold))
-                    Spacer()
-                    Text(store.backendReady ? "就绪" : "未初始化")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(store.backendReady ? .green : .secondary)
+    private var statusSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            MinimalSectionHeader(
+                title: "Status · 后端状态",
+                trailing: store.backendReady ? "CONNECTED" : "IDLE"
+            )
+
+            HStack(spacing: 14) {
+                MinimalProgressRing(
+                    progress: store.backendReady ? 1.0 : 0.0,
+                    centerText: store.backendReady ? "100%" : "0%"
+                )
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(store.backendReady ? "VFS 就绪" : "后端未初始化")
+                        .font(.system(size: 13.5, weight: .medium))
+                        .foregroundStyle(MinimalPalette.ink)
+                    Text(store.backendStatus)
+                        .font(.system(size: 11))
+                        .foregroundStyle(MinimalPalette.soft)
+                        .lineLimit(2)
                 }
+                Spacer(minLength: 0)
+            }
 
-                Text(store.backendStatus)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Button {
+                    MinimalMotion.tap(.medium)
+                    Task { await store.initializeBackend() }
+                } label: {
+                    Text(store.backendReady ? "重新检查" : "初始化")
+                        .font(.system(size: 12, weight: .medium))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 3)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(MinimalPalette.ink)
+                .foregroundStyle(MinimalPalette.paper)
 
-                HStack(spacing: 10) {
+                Button {
+                    MinimalMotion.tap(.light)
+                    store.requestReloadUI()
+                } label: {
+                    Text("重载界面")
+                        .font(.system(size: 12, weight: .regular))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                }
+                .buttonStyle(.glass)
+
+                Button {
+                    MinimalMotion.tap(.light)
+                    Task { await store.flushCachesOnly() }
+                } label: {
+                    Text("清理缓存")
+                        .font(.system(size: 12, weight: .regular))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                }
+                .buttonStyle(.glass)
+            }
+        }
+        .padding(.vertical, 15)
+    }
+
+    private var searchSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            MinimalSectionHeader(title: "Search · 搜索")
+            HStack(spacing: 8) {
+                TextField("筛选字体方案…", text: $searchText)
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(MinimalPalette.ink)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                if !searchText.isEmpty {
                     Button {
-                        Task { await store.initializeBackend() }
+                        searchText = ""
                     } label: {
-                        Text(store.backendReady ? "重新检查后端" : "初始化后端")
-                            .font(.footnote.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                        Image(systemName: "xmark")
+                            .font(.system(size: 10))
+                            .foregroundStyle(MinimalPalette.soft)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.primary)
-                    .foregroundStyle(Color(UIColor.systemBackground))
-
-                    Button {
-                        store.requestReloadUI()
-                    } label: {
-                        Text("重载界面")
-                            .font(.footnote.weight(.medium))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                    }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.plain)
                 }
             }
-            .padding(.vertical, 4)
-        } header: {
-            Text("后端状态")
+            .padding(.bottom, 6)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(MinimalPalette.ink.opacity(0.22))
+                    .frame(height: 1)
+            }
         }
+        .padding(.vertical, 14)
     }
 
     private var packsSection: some View {
-        Section {
-            if store.packs.isEmpty {
+        VStack(alignment: .leading, spacing: 12) {
+            MinimalSectionHeader(
+                title: "Packs · 字体方案",
+                trailing: "\(filteredPacks.count) 套"
+            )
+
+            if filteredPacks.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("暂无字体方案")
-                        .font(.subheadline.weight(.medium))
-                    Text("点击右上角 + 导入包含四件套的 .zip 压缩包，或一次多选 PingFangUI.ttc、SFUI.ttf、ADTNumeric.ttc、SFProRoundedStatusBar.ttf。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Button {
-                        showImporter = true
-                    } label: {
-                        Label("导入第一套字体", systemImage: "square.and.arrow.down")
-                            .font(.footnote.weight(.semibold))
-                    }
-                    .buttonStyle(.bordered)
-                    .padding(.top, 4)
-                }
-                .padding(.vertical, 8)
-            } else {
-                ForEach(store.packs) { pack in
-                    NavigationLink {
-                        PackDetailView(packID: pack.id)
-                    } label: {
-                        PackRowView(pack: pack, isActive: store.activePackID == pack.id)
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
-                            store.deletePack(pack.id)
-                        } label: {
-                            Label("删除", systemImage: "trash")
-                        }
-                    }
-                    .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                    Text(store.packs.isEmpty ? "暂无字体方案" : "未找到匹配方案")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(MinimalPalette.ink)
+                    if store.packs.isEmpty {
+                        Text("点击右上角 + 导入四件套 .zip 压缩包或单独字体文件。")
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(MinimalPalette.mid)
                         Button {
-                            Task { await store.applyPack(pack) }
+                            showImporter = true
                         } label: {
-                            Label("应用", systemImage: "checkmark.circle")
+                            Label("导入字体", systemImage: "square.and.arrow.down")
+                                .font(.system(size: 12))
                         }
-                        .tint(.primary)
+                        .buttonStyle(.glass)
+                        .padding(.top, 2)
                     }
+                }
+                .padding(.vertical, 6)
+            } else {
+                ForEach(Array(filteredPacks.enumerated()), id: \.element.id) { index, pack in
+                    if index > 0 {
+                        MinimalDivider()
+                    }
+                    MinimalPackRow(
+                        pack: pack,
+                        onApply: {
+                            MinimalMotion.tap(.medium)
+                            Task {
+                                await store.applyPack(pack, clearCaches: autoClearOnApply)
+                            }
+                        },
+                        onDelete: {
+                            store.deletePack(pack.id)
+                        }
+                    )
                 }
             }
-        } header: {
-            Text("字体方案（\(store.packs.count)）")
-        } footer: {
-            Text("按文件名自动识别中文、英数、锁屏与电池四件套；左滑删除，右滑快捷应用。")
         }
+        .padding(.vertical, 15)
     }
 
-    private var quickActionsSection: some View {
-        Section {
+    private var footerSection: some View {
+        HStack {
+            MinimalToggleButton(title: "应用后清理主屏缓存", isOn: $autoClearOnApply)
+            Spacer()
             Button {
-                Task { await store.flushCachesOnly() }
-            } label: {
-                Label("清理字体与主屏旧标签缓存", systemImage: "sparkles")
-            }
-
-            Button(role: .destructive) {
+                MinimalMotion.tap(.medium)
                 confirmRestoreAll = true
             } label: {
-                Label("一键恢复全部原版字体", systemImage: "arrow.uturn.backward")
+                Text("恢复原版")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(MinimalPalette.danger)
             }
-        } header: {
-            Text("维护操作")
+            .buttonStyle(.plain)
         }
+        .padding(.vertical, 16)
     }
 }
 
-private struct PackRowView: View {
+private struct MinimalPackRow: View {
     @EnvironmentObject private var store: FontPackStore
     let pack: FontPack
-    let isActive: Bool
+    let onApply: () -> Void
+    let onDelete: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(pack.name)
-                    .font(.headline)
-                    .lineLimit(1)
-                if isActive {
-                    Text("当前")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.16), in: Capsule())
-                        .foregroundStyle(.orange)
-                }
-                Spacer()
-                Text(FontInspector.formatBytes(pack.totalBytes))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+        HStack(alignment: .center, spacing: 0) {
+            Rectangle()
+                .fill(MinimalPalette.ink)
+                .frame(width: 1.25)
+                .padding(.vertical, 2)
 
-            if let previewEntry = pack.entry(for: .pingfangUI) ?? pack.entry(for: .sfui) ?? pack.entries.first,
-               let ctFont = store.previewCTFont(for: previewEntry, in: pack, size: 15) {
-                Text("春风拂面，文字清晰。Hello 2026 · 09:41")
-                    .font(Font(ctFont))
-                    .lineLimit(1)
-                    .foregroundStyle(.primary.opacity(0.85))
-            }
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(pack.name)
+                        .font(.system(size: 13.5, weight: .medium))
+                        .foregroundStyle(MinimalPalette.ink)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(FontInspector.formatBytes(pack.totalBytes))
+                        .font(.system(size: 10))
+                        .monospacedDigit()
+                        .foregroundStyle(MinimalPalette.soft)
+                }
 
-            HStack(spacing: 6) {
-                ForEach(BuiltinFontSlot.allCases) { slot in
-                    let present = pack.entry(for: slot) != nil
-                    Text(shortTag(for: slot))
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(
-                            present ? Color.primary.opacity(0.12) : Color.secondary.opacity(0.08),
-                            in: RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        )
-                        .foregroundStyle(present ? .primary : .tertiary)
+                if let previewEntry = pack.entry(for: .pingfangUI) ?? pack.entry(for: .sfui) ?? pack.entries.first,
+                   let ctFont = store.previewCTFont(for: previewEntry, in: pack, size: 12.5) {
+                    Text("春风拂面，文字清晰。Hello 2026 · 09:41")
+                        .font(Font(ctFont))
+                        .lineLimit(1)
+                        .foregroundStyle(MinimalPalette.mid)
                 }
-                let extraCount = pack.entries.filter { $0.slot == nil }.count
-                if extraCount > 0 {
-                    Text("+\(extraCount)")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.secondary)
+
+                HStack(alignment: .center, spacing: 8) {
+                    MinimalSlotDots(pack: pack)
+                    Spacer()
+
+                    NavigationLink {
+                        PackDetailView(packID: pack.id)
+                    } label: {
+                        Text("详情")
+                            .font(.system(size: 11, weight: .regular))
+                            .padding(.horizontal, 4)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
+
+                    Button(action: onApply) {
+                        Text("应用")
+                            .font(.system(size: 11, weight: .medium))
+                            .padding(.horizontal, 6)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(MinimalPalette.ink)
+                    .foregroundStyle(MinimalPalette.paper)
+                    .controlSize(.small)
+                    .disabled(store.isBusy)
                 }
+                .padding(.top, 2)
             }
+            .padding(.leading, 12)
         }
         .padding(.vertical, 4)
-    }
-
-    private func shortTag(for slot: BuiltinFontSlot) -> String {
-        switch slot {
-        case .pingfangUI: return "中"
-        case .sfui: return "英"
-        case .adtNumeric: return "锁"
-        case .statusBarBattery: return "电"
+        .contextMenu {
+            Button(role: .destructive, action: onDelete) {
+                Label("删除方案", systemImage: "trash")
+            }
         }
     }
 }

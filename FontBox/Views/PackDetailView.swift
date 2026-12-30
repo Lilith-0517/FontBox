@@ -8,14 +8,15 @@ import UniformTypeIdentifiers
 
 struct PackDetailView: View {
     @EnvironmentObject private var store: FontPackStore
+    @AppStorage("fontbox.autoClearOnApply") private var autoClearOnApply = true
     let packID: UUID
 
     @State private var selectedEntryIDs: Set<UUID> = []
-    @State private var clearCachesOnApply = true
     @State private var showRenameAlert = false
     @State private var renameDraft = ""
     @State private var pickerSlot: BuiltinFontSlot?
     @State private var showSlotPicker = false
+    @State private var confirmDelete = false
 
     private var pack: FontPack? {
         store.packs.first { $0.id == packID }
@@ -32,20 +33,40 @@ struct PackDetailView: View {
     var body: some View {
         Group {
             if let pack {
-                List {
-                    livePreviewSection(pack)
-                    builtinSlotsSection(pack)
-                    unmatchedEntriesSection(pack)
-                    applySection(pack)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        previewSection(pack)
+                        MinimalDivider()
+                        slotsSection(pack)
+                        let extras = pack.entries.filter { $0.slot == nil }
+                        if !extras.isEmpty {
+                            MinimalDivider()
+                            unmatchedSection(extras)
+                        }
+                        MinimalDivider()
+                        applySection(pack)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 32)
                 }
-                .listStyle(.insetGrouped)
+                .background(MinimalPalette.paper.ignoresSafeArea())
                 .navigationTitle(pack.name)
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("重命名") {
-                            renameDraft = pack.name
-                            showRenameAlert = true
+                        Menu {
+                            Button("重命名") {
+                                renameDraft = pack.name
+                                showRenameAlert = true
+                            }
+                            Button("删除方案", role: .destructive) {
+                                confirmDelete = true
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.system(size: 13))
                         }
+                        .buttonStyle(.glass)
                     }
                 }
                 .onAppear {
@@ -54,6 +75,12 @@ struct PackDetailView: View {
                 .alert("重命名方案", isPresented: $showRenameAlert) {
                     TextField("方案名称", text: $renameDraft)
                     Button("保存") { store.renamePack(packID, to: renameDraft) }
+                    Button("取消", role: .cancel) {}
+                }
+                .confirmationDialog("删除此字体方案？", isPresented: $confirmDelete, titleVisibility: .visible) {
+                    Button("删除方案", role: .destructive) {
+                        store.deletePack(packID)
+                    }
                     Button("取消", role: .cancel) {}
                 }
                 .fileImporter(
@@ -70,260 +97,208 @@ struct PackDetailView: View {
                 }
             } else {
                 ContentUnavailableView("方案已删除", systemImage: "textformat")
+                    .background(MinimalPalette.paper.ignoresSafeArea())
             }
         }
     }
 
-    private func livePreviewSection(_ pack: FontPack) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    if let clockEntry = pack.entry(for: .adtNumeric),
-                       let clockFont = store.previewCTFont(for: clockEntry, in: pack, size: 38) {
-                        Text("09:41")
-                            .font(Font(clockFont))
+    private func previewSection(_ pack: FontPack) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            MinimalSectionHeader(title: "Preview · 实时预览")
+
+            HStack(alignment: .firstTextBaseline) {
+                if let clockEntry = pack.entry(for: .adtNumeric),
+                   let clockFont = store.previewCTFont(for: clockEntry, in: pack, size: 40) {
+                    Text("09:41")
+                        .font(Font(clockFont))
+                } else {
+                    Text("09:41")
+                        .font(.system(size: 40, weight: .light))
+                        .foregroundStyle(MinimalPalette.soft)
+                }
+
+                Spacer()
+
+                HStack(spacing: 4) {
+                    Image(systemName: "battery.75percent")
+                        .font(.system(size: 11))
+                    if let batEntry = pack.entry(for: .statusBarBattery),
+                       let batFont = store.previewCTFont(for: batEntry, in: pack, size: 13) {
+                        Text("88")
+                            .font(Font(batFont))
                     } else {
-                        Text("09:41")
-                            .font(.system(size: 38, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.secondary)
+                        Text("88")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(MinimalPalette.soft)
                     }
-
-                    Spacer()
-
-                    HStack(spacing: 4) {
-                        Image(systemName: "battery.75percent")
-                            .font(.caption)
-                        if let batEntry = pack.entry(for: .statusBarBattery),
-                           let batFont = store.previewCTFont(for: batEntry, in: pack, size: 15) {
-                            Text("88")
-                                .font(Font(batFont))
-                        } else {
-                            Text("88")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.primary.opacity(0.08), in: Capsule())
                 }
-
-                if let zhEntry = pack.entry(for: .pingfangUI),
-                   let zhFont = store.previewCTFont(for: zhEntry, in: pack, size: 17) {
-                    Text("全局中文预览：标点、间距与日文汉字（拠図気読駅）一并核对。")
-                        .font(Font(zhFont))
-                } else {
-                    Text("未导入中文全局字体 PingFangUI.ttc")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-
-                if let enEntry = pack.entry(for: .sfui),
-                   let enFont = store.previewCTFont(for: enEntry, in: pack, size: 15) {
-                    Text("The quick brown fox jumps over 0123456789 · SFUI Preview")
-                        .font(Font(enFont))
-                        .foregroundStyle(.primary.opacity(0.85))
-                } else {
-                    Text("未导入英数全局字体 SFUI.ttf")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                .foregroundStyle(MinimalPalette.mid)
             }
-            .padding(.vertical, 6)
-        } header: {
-            Text("实时字体预览")
+
+            if let zhEntry = pack.entry(for: .pingfangUI),
+               let zhFont = store.previewCTFont(for: zhEntry, in: pack, size: 14.5) {
+                Text("标点、间距与日文汉字（拠図気読駅）一并核对。")
+                    .font(Font(zhFont))
+                    .foregroundStyle(MinimalPalette.ink)
+            } else {
+                Text("未导入中文全局字体 PingFangUI.ttc")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(MinimalPalette.soft)
+            }
+
+            if let enEntry = pack.entry(for: .sfui),
+               let enFont = store.previewCTFont(for: enEntry, in: pack, size: 12.5) {
+                Text("The quick brown fox jumps over 0123456789")
+                    .font(Font(enFont))
+                    .foregroundStyle(MinimalPalette.mid)
+            } else {
+                Text("未导入英数全局字体 SFUI.ttf")
+                    .font(.system(size: 11))
+                    .foregroundStyle(MinimalPalette.soft)
+            }
         }
+        .padding(.vertical, 16)
     }
 
-    private func builtinSlotsSection(_ pack: FontPack) -> some View {
-        Section {
-            ForEach(BuiltinFontSlot.allCases) { slot in
+    private func slotsSection(_ pack: FontPack) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            MinimalSectionHeader(
+                title: "Slots · 四件套与体检",
+                trailing: "\(selectedEntryIDs.count)/\(BuiltinFontSlot.allCases.count) 已选"
+            )
+
+            ForEach(Array(BuiltinFontSlot.allCases.enumerated()), id: \.element.id) { idx, slot in
+                if idx > 0 { MinimalDivider() }
                 let entry = pack.entry(for: slot)
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
-                        if let entry {
-                            Button {
-                                if selectedEntryIDs.contains(entry.id) {
+                HStack(alignment: .top, spacing: 12) {
+                    if let entry {
+                        let isSelected = selectedEntryIDs.contains(entry.id)
+                        Button {
+                            MinimalMotion.tap(.light)
+                            withAnimation(MinimalMotion.bounce) {
+                                if isSelected {
                                     selectedEntryIDs.remove(entry.id)
                                 } else {
                                     selectedEntryIDs.insert(entry.id)
                                 }
-                            } label: {
-                                Image(systemName: selectedEntryIDs.contains(entry.id) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selectedEntryIDs.contains(entry.id) ? .primary : .secondary)
                             }
-                            .buttonStyle(.plain)
-                        } else {
-                            Image(systemName: slot.iconName)
-                                .foregroundStyle(.tertiary)
-                        }
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(slot.title)
-                                    .font(.subheadline.weight(.semibold))
-                                Text(slot.canonicalFileName)
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
+                        } label: {
+                            ZStack {
+                                Circle()
+                                    .strokeBorder(MinimalPalette.ink, lineWidth: 1.1)
+                                    .background(Circle().fill(isSelected ? MinimalPalette.ink : .clear))
+                                    .frame(width: 15, height: 15)
+                                if isSelected {
+                                    Circle()
+                                        .fill(MinimalPalette.paper)
+                                        .frame(width: 4.5, height: 4.5)
+                                }
                             }
-                            Text(slot.subtitle)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                            .padding(.top, 2)
                         }
-
-                        Spacer()
-
-                        Button(entry == nil ? "添加" : "替换") {
-                            pickerSlot = slot
-                            showSlotPicker = true
-                        }
-                        .font(.caption.weight(.medium))
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.plain)
+                    } else {
+                        Circle()
+                            .strokeBorder(MinimalPalette.line, lineWidth: 1)
+                            .frame(width: 15, height: 15)
+                            .padding(.top, 2)
                     }
 
-                    if let entry {
-                        let report = store.inspect(entry: entry, in: pack)
-                        InspectionSummaryView(report: report)
-                        HStack {
-                            Text("来源：\(entry.originalFileName)")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(slot.title)
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(entry == nil ? MinimalPalette.soft : MinimalPalette.ink)
+                            Text(slot.canonicalFileName)
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundStyle(MinimalPalette.soft)
                             Spacer()
-                            Button("移除", role: .destructive) {
-                                selectedEntryIDs.remove(entry.id)
-                                store.removeEntry(entry.id, from: packID)
+                            Button(entry == nil ? "添加" : "替换") {
+                                pickerSlot = slot
+                                showSlotPicker = true
                             }
-                            .font(.caption2)
+                            .font(.system(size: 11))
+                            .buttonStyle(.glass)
+                            .controlSize(.small)
+                        }
+
+                        if let entry {
+                            let report = store.inspect(entry: entry, in: pack)
+                            Text(summaryText(for: report))
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundStyle(MinimalPalette.mid)
+                            ForEach(report.items.filter { $0.severity != .ok }) { item in
+                                Text("· \(item.message)")
+                                    .font(.system(size: 10.5))
+                                    .foregroundStyle(item.severity == .error ? MinimalPalette.danger : MinimalPalette.mid)
+                            }
+                        } else {
+                            Text(slot.subtitle)
+                                .font(.system(size: 10.5))
+                                .foregroundStyle(MinimalPalette.soft)
                         }
                     }
+                }
+                .padding(.vertical, 8)
+            }
+        }
+        .padding(.vertical, 14)
+    }
+
+    private func unmatchedSection(_ extras: [FontPackEntry]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            MinimalSectionHeader(title: "Unmatched · 其他文件", trailing: "\(extras.count)")
+            ForEach(extras) { entry in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entry.originalFileName)
+                            .font(.system(size: 12, weight: .medium))
+                        Text(entry.customTargetPath ?? "未绑定系统路径")
+                            .font(.system(size: 10))
+                            .foregroundStyle(MinimalPalette.soft)
+                    }
+                    Spacer()
+                    Button("移除") {
+                        store.removeEntry(entry.id, from: packID)
+                    }
+                    .font(.system(size: 11))
+                    .foregroundStyle(MinimalPalette.danger)
+                    .buttonStyle(.plain)
                 }
                 .padding(.vertical, 4)
             }
-        } header: {
-            Text("iOS 27 四件套与体检报告")
         }
-    }
-
-    @ViewBuilder
-    private func unmatchedEntriesSection(_ pack: FontPack) -> some View {
-        let extras = pack.entries.filter { $0.slot == nil }
-        if !extras.isEmpty {
-            Section {
-                ForEach(extras) { entry in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(entry.originalFileName)
-                                .font(.subheadline.weight(.medium))
-                            Spacer()
-                            Text(FontInspector.formatBytes(entry.fileSize))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Text(entry.customTargetPath ?? "未绑定系统路径（文件名未匹配四件套）")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                    .swipeActions {
-                        Button(role: .destructive) {
-                            store.removeEntry(entry.id, from: packID)
-                        } label: {
-                            Label("删除", systemImage: "trash")
-                        }
-                    }
-                }
-            } header: {
-                Text("其他未匹配文件")
-            }
-        }
+        .padding(.vertical, 14)
     }
 
     private func applySection(_ pack: FontPack) -> some View {
-        Section {
-            Toggle("应用后自动清理字体与主屏缓存", isOn: $clearCachesOnApply)
-                .font(.subheadline)
+        VStack(alignment: .leading, spacing: 14) {
+            MinimalToggleButton(title: "应用后自动清理字体与主屏缓存", isOn: $autoClearOnApply)
 
             Button {
+                MinimalMotion.tap(.medium)
                 Task {
-                    await store.applyPack(pack, selectedEntryIDs: selectedEntryIDs, clearCaches: clearCachesOnApply)
+                    await store.applyPack(pack, selectedEntryIDs: selectedEntryIDs, clearCaches: autoClearOnApply)
                 }
             } label: {
-                HStack {
-                    Spacer()
-                    Text("一键应用已选字体（\(selectedEntryIDs.count)）")
-                        .font(.subheadline.weight(.semibold))
-                    Spacer()
-                }
-                .padding(.vertical, 4)
+                Text("应用已选字体（\(selectedEntryIDs.count)）")
+                    .font(.system(size: 13, weight: .medium))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
             }
+            .buttonStyle(.glassProminent)
+            .tint(MinimalPalette.ink)
+            .foregroundStyle(MinimalPalette.paper)
             .disabled(selectedEntryIDs.isEmpty || store.isBusy)
         }
-    }
-}
-
-private struct InspectionSummaryView: View {
-    let report: FontInspectionReport
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Label(report.containerKind.rawValue, systemImage: badgeIcon)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(badgeColor)
-                Text(FontInspector.formatBytes(report.fileSize))
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                if let upm = report.unitsPerEm {
-                    Text("UPM \(upm)")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                if report.faceCount > 1 {
-                    Text("\(report.faceCount) faces")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                if report.hasFvar {
-                    Text("fvar")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            ForEach(report.items) { item in
-                HStack(alignment: .top, spacing: 6) {
-                    Circle()
-                        .fill(color(for: item.severity))
-                        .frame(width: 5, height: 5)
-                        .padding(.top, 5)
-                    Text(item.message)
-                        .font(.caption2)
-                        .foregroundStyle(item.severity == .ok ? .secondary : color(for: item.severity))
-                }
-            }
-        }
-        .padding(8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .padding(.vertical, 16)
     }
 
-    private var badgeIcon: String {
-        switch report.overallSeverity {
-        case .ok: return "checkmark.seal"
-        case .warning: return "exclamationmark.triangle"
-        case .error: return "xmark.octagon"
-        }
-    }
-
-    private var badgeColor: Color {
-        color(for: report.overallSeverity)
-    }
-
-    private func color(for severity: FontCheckSeverity) -> Color {
-        switch severity {
-        case .ok: return .green
-        case .warning: return .orange
-        case .error: return .red
-        }
+    private func summaryText(for report: FontInspectionReport) -> String {
+        var parts = [report.containerKind.rawValue, FontInspector.formatBytes(report.fileSize)]
+        if let upm = report.unitsPerEm { parts.append("UPM \(upm)") }
+        if report.faceCount > 1 { parts.append("\(report.faceCount) faces") }
+        if report.hasFvar { parts.append("fvar") }
+        return parts.joined(separator: " · ")
     }
 }

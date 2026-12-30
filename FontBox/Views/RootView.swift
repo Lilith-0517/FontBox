@@ -10,49 +10,43 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            LibraryView()
-                .tabItem {
-                    Label("字体库", systemImage: "textformat")
-                }
-
-            TargetsView()
-                .tabItem {
-                    Label("目标与备份", systemImage: "folder.badge.gearshape")
-                }
-
-            LogConsoleView()
-                .tabItem {
-                    Label("日志", systemImage: "terminal")
-                }
+            Tab("字体库", systemImage: "textformat") {
+                LibraryView()
+            }
+            Tab("目标", systemImage: "folder") {
+                TargetsView()
+            }
+            Tab("日志", systemImage: "terminal") {
+                LogConsoleView()
+            }
         }
-        .tint(.primary)
+        .tint(MinimalPalette.ink)
         .overlay(alignment: .top) {
             if let banner = store.lastBanner {
-                HStack(spacing: 10) {
+                HStack(spacing: 9) {
                     Circle()
-                        .fill(banner.isError ? Color.red : Color.orange)
-                        .frame(width: 7, height: 7)
+                        .fill(banner.isError ? MinimalPalette.danger : MinimalPalette.ink)
+                        .frame(width: 5, height: 5)
                     Text(banner.text)
-                        .font(.footnote.weight(.medium))
+                        .font(.system(size: 12, weight: .regular))
+                        .foregroundStyle(MinimalPalette.ink)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button {
-                        store.lastBanner = nil
+                        withAnimation(MinimalMotion.spring) {
+                            store.lastBanner = nil
+                        }
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(MinimalPalette.mid)
                     }
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                )
-                .padding(.horizontal, 16)
+                .glassEffect(.regular.interactive(), in: Capsule())
+                .padding(.horizontal, 18)
                 .padding(.top, 8)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -60,21 +54,26 @@ struct RootView: View {
         .overlay {
             if store.isBusy {
                 ZStack {
-                    Color.black.opacity(0.28).ignoresSafeArea()
+                    MinimalPalette.paper.opacity(0.65).ignoresSafeArea()
                     VStack(spacing: 14) {
-                        ProgressView(value: store.busyProgress)
-                            .progressViewStyle(.linear)
-                            .tint(.primary)
-                            .frame(width: 210)
+                        MinimalProgressRing(
+                            progress: store.busyProgress,
+                            centerText: "\(Int((store.busyProgress * 100).rounded()))%",
+                            size: 52
+                        )
                         Text(store.busyTitle)
-                            .font(.subheadline.weight(.medium))
+                            .font(.system(size: 12, weight: .regular))
+                            .foregroundStyle(MinimalPalette.ink)
                             .multilineTextAlignment(.center)
                     }
-                    .padding(22)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 24)
+                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
+                .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: store.lastBanner?.text)
+        .animation(MinimalMotion.spring, value: store.lastBanner?.text)
+        .animation(.easeInOut(duration: 0.2), value: store.isBusy)
     }
 }

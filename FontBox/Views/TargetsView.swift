@@ -25,22 +25,40 @@ struct TargetsView: View {
         return types
     }
 
+    private var backedUpCount: Int {
+        BuiltinFontSlot.allCases.filter { store.hasOriginalBackup(for: $0.systemPath) }.count
+    }
+
     var body: some View {
         NavigationStack {
-            List {
-                builtinTargetsSection
-                customTargetsSection
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    backupHeroSection
+                    MinimalDivider()
+                    builtinSection
+                    MinimalDivider()
+                    customSection
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle("目标与备份")
+            .background(MinimalPalette.paper.ignoresSafeArea())
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("目标与备份")
+                        .font(.system(size: 18, weight: .regular))
+                        .foregroundStyle(MinimalPalette.ink)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         addError = nil
                         showAddCustom = true
                     } label: {
-                        Label("添加路径", systemImage: "plus")
+                        Image(systemName: "plus")
+                            .font(.system(size: 14, weight: .regular))
                     }
+                    .buttonStyle(.glass)
+                    .accessibilityLabel("添加路径")
                 }
             }
             .sheet(isPresented: $showAddCustom) {
@@ -57,12 +75,11 @@ struct TargetsView: View {
                         } footer: {
                             Text("仅允许 /System/ 下的 .ttf / .ttc / .otf 字体路径，自动拦截 Emoji、LastResort 与键盘关键字体。")
                         }
-
                         if let addError {
                             Section {
                                 Text(addError)
                                     .font(.footnote)
-                                    .foregroundStyle(.red)
+                                    .foregroundStyle(MinimalPalette.danger)
                             }
                         }
                     }
@@ -100,28 +117,56 @@ struct TargetsView: View {
         }
     }
 
-    private var builtinTargetsSection: some View {
-        Section {
-            ForEach(BuiltinFontSlot.allCases) { slot in
+    private var backupHeroSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            MinimalSectionHeader(title: "Backup · 原版母版备份")
+            HStack(spacing: 14) {
+                MinimalProgressRing(
+                    progress: Double(backedUpCount) / Double(BuiltinFontSlot.allCases.count),
+                    centerText: "\(backedUpCount)/\(BuiltinFontSlot.allCases.count)"
+                )
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("iOS 27 标准四件套")
+                        .font(.system(size: 13.5, weight: .medium))
+                        .foregroundStyle(MinimalPalette.ink)
+                    Text("已备份 \(backedUpCount) 项 · 支持导出原版母版")
+                        .font(.system(size: 11))
+                        .foregroundStyle(MinimalPalette.soft)
+                }
+                Spacer()
+            }
+        }
+        .padding(.vertical, 15)
+    }
+
+    private var builtinSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            MinimalSectionHeader(title: "Targets · 系统路径")
+                .padding(.bottom, 6)
+
+            ForEach(Array(BuiltinFontSlot.allCases.enumerated()), id: \.element.id) { idx, slot in
+                if idx > 0 { MinimalDivider() }
                 let backedUp = store.hasOriginalBackup(for: slot.systemPath)
                 let backupURL = store.originalBackupURL(for: slot.systemPath)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Label(slot.title, systemImage: slot.iconName)
-                            .font(.subheadline.weight(.semibold))
+                        Text(slot.title)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(MinimalPalette.ink)
                         Spacer()
-                        Text(backedUp ? "已备份原版" : "未备份")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(backedUp ? .green : .secondary)
+                        Text(backedUp ? "已备份" : "未备份")
+                            .font(.system(size: 10))
+                            .foregroundStyle(backedUp ? MinimalPalette.ink : MinimalPalette.soft)
                     }
 
                     Text(slot.systemPath)
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 9.5, design: .monospaced))
+                        .foregroundStyle(MinimalPalette.soft)
                         .textSelection(.enabled)
 
                     HStack(spacing: 8) {
-                        Button("备份原版") {
+                        Button(backedUp ? "更新备份" : "备份原版") {
+                            MinimalMotion.tap(.light)
                             do {
                                 _ = try store.backupSystemOriginal(targetPath: slot.systemPath)
                                 store.lastBanner = (false, "已备份 \(slot.canonicalFileName)")
@@ -129,78 +174,86 @@ struct TargetsView: View {
                                 store.lastBanner = (true, error.localizedDescription)
                             }
                         }
-                        .font(.caption)
-                        .buttonStyle(.bordered)
+                        .font(.system(size: 11))
+                        .buttonStyle(.glass)
+                        .controlSize(.small)
 
                         if backedUp {
                             ShareLink(item: backupURL) {
                                 Text("导出母版")
-                                    .font(.caption)
+                                    .font(.system(size: 11))
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.glass)
+                            .controlSize(.small)
 
-                            Button("恢复", role: .destructive) {
+                            Button("恢复") {
                                 Task { await store.restoreOriginal(targetPath: slot.systemPath) }
                             }
-                            .font(.caption)
-                            .buttonStyle(.bordered)
+                            .font(.system(size: 11))
+                            .foregroundStyle(MinimalPalette.danger)
+                            .buttonStyle(.plain)
+                            .padding(.leading, 4)
                         }
                     }
                     .padding(.top, 2)
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, 10)
             }
-        } header: {
-            Text("iOS 27 标准四件套")
-        } footer: {
-            Text("备份后的原版母版（例如 SFProRoundedStatusBar.ttf）可直接点「导出母版」用于制作电池换芯字体。")
         }
+        .padding(.vertical, 14)
     }
 
-    private var customTargetsSection: some View {
-        Section {
+    private var customSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            MinimalSectionHeader(title: "Custom · 自定义路径", trailing: "\(store.customTargets.count) 项")
+
             if store.customTargets.isEmpty {
-                Text("暂无自定义目标路径，可点右上角 + 添加其他系统字体路径。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text("暂无自定义目标路径，可点右上角 + 添加。")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(MinimalPalette.soft)
+                    .padding(.vertical, 4)
             } else {
-                ForEach(store.customTargets) { target in
+                ForEach(Array(store.customTargets.enumerated()), id: \.element.id) { idx, target in
+                    if idx > 0 { MinimalDivider() }
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text(target.name)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.system(size: 13, weight: .medium))
                             Spacer()
                             Button("选文件覆写") {
                                 activeCustomTargetPath = target.systemPath
                                 showSingleFilePicker = true
                             }
-                            .font(.caption)
-                            .buttonStyle(.bordered)
+                            .font(.system(size: 11))
+                            .buttonStyle(.glass)
+                            .controlSize(.small)
                         }
                         Text(target.systemPath)
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 9.5, design: .monospaced))
+                            .foregroundStyle(MinimalPalette.soft)
                             .textSelection(.enabled)
-
-                        if store.hasOriginalBackup(for: target.systemPath) {
-                            Button("恢复此文件原版", role: .destructive) {
-                                Task { await store.restoreOriginal(targetPath: target.systemPath) }
+                        HStack(spacing: 14) {
+                            if store.hasOriginalBackup(for: target.systemPath) {
+                                Button("恢复原版") {
+                                    Task { await store.restoreOriginal(targetPath: target.systemPath) }
+                                }
+                                .font(.system(size: 11))
+                                .foregroundStyle(MinimalPalette.danger)
+                                .buttonStyle(.plain)
                             }
-                            .font(.caption)
+                            Spacer()
+                            Button("删除") {
+                                store.deleteCustomTarget(target.id)
+                            }
+                            .font(.system(size: 11))
+                            .foregroundStyle(MinimalPalette.soft)
+                            .buttonStyle(.plain)
                         }
                     }
-                    .padding(.vertical, 4)
-                    .swipeActions {
-                        Button(role: .destructive) {
-                            store.deleteCustomTarget(target.id)
-                        } label: {
-                            Label("删除", systemImage: "trash")
-                        }
-                    }
+                    .padding(.vertical, 8)
                 }
             }
-        } header: {
-            Text("自定义字体路径")
         }
+        .padding(.vertical, 14)
     }
 }

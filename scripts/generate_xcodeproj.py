@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROJ_DIR = ROOT / "FontBox.xcodeproj"
 
-MARKETING_VERSION = "1.1.1"
-CURRENT_PROJECT_VERSION = "3"
+MARKETING_VERSION = "1.2.0"
+CURRENT_PROJECT_VERSION = "4"
 
 SWIFT_FILES = [
     "FontBox/FontBoxApp.swift",
@@ -26,6 +26,7 @@ SWIFT_FILES = [
     "FontBox/Core/FontBackend.swift",
     "FontBox/Core/LaraFontBackend.swift",
     "FontBox/Core/FontPackStore.swift",
+    "FontBox/Views/MinimalTheme.swift",
     "FontBox/Views/RootView.swift",
     "FontBox/Views/LibraryView.swift",
     "FontBox/Views/PackDetailView.swift",
