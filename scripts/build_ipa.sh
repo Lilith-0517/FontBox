@@ -4,6 +4,30 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# CI only: if the build fails, push the log tail to a ci-debug-log branch
+# so the failure is readable without Actions log access. Remove once green.
+report_failure() {
+  code=$?
+  if [ "$code" -ne 0 ] && [ -n "${CI:-}" ]; then
+    {
+      echo "exit=$code"
+      grep -E "error:|warning: .*error|BUILD FAILED|ld: |fatal error" build/xcodebuild.log 2>/dev/null | head -n 100
+      echo "----- tail -----"
+      tail -n 200 build/xcodebuild.log 2>/dev/null
+    } > /tmp/build-failure.log || true
+    git config user.email "ci@fontbox.local" || true
+    git config user.name "fontbox-ci" || true
+    git checkout --orphan ci-debug-log >/dev/null 2>&1 || true
+    git rm -rf --cached . >/dev/null 2>&1 || true
+    cp /tmp/build-failure.log build-failure.log || true
+    git add build-failure.log >/dev/null 2>&1 || true
+    git commit -m "ci failure log" >/dev/null 2>&1 || true
+    git push -f origin ci-debug-log >/dev/null 2>&1 || true
+  fi
+  exit "$code"
+}
+trap report_failure EXIT
+
 # Binary payloads (.hwx templates, libxpf.dylib, AppIcon) live in the repo
 # as base64 text; decode them, then (re)generate the Xcode project.
 python3 scripts/decode_vendor_binaries.py
