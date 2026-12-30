@@ -1,0 +1,215 @@
+exit=1
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+----- tail -----
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/os-171HVQCQIA4K0AB5ADZ68E1H0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Security-CRV4JN0LGY0QS71B5RWDYQ1NL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/CoreGraphics-AIWLWO3MBCQHJX7PADB7D7HMK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/CFNetwork-DD47BKCUB9842BQ45CJ33VACK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/ImageIO-3CS948LRHQB88PNFY8DJGYX37.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/CoreText-1ICCVCFYOJQWVY6URGC0GXGRC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Foundation-BSH3ELS3X28YVY8ZGCWG1ED87.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/DataDetection-2YLE4CTQ4XYIMLZ75FFOUTLQ8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/UIUtilities-L7AA8QNN9GUUOWX0PRJKA5N9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/CoreTransferable-CGN9580PQK6OVO4WP5EMQI84.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/OSLog-8PBB3M4W8W1CZRI1KNR8SWFYT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/CoreData-6G2OT2KUXP0ELMHWFUEBV38WJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/FileProvider-4NKVTOB2PG3NA3YM7VAZROMKC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Network-6YFFGLRXJFPVTHFIL1Y9RTSCX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/LocalAuthentication-6IU57FABMG5T8MSWSO9AY9BBZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Accessibility-37N321L576R1E0GSK9WJZCLF5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/UniformTypeIdentifiers-ALQXGMJJ4QAE0MU1W792SEKEX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Symbols-1CRAHAY4GDC846UR25JWWBTUN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/UserNotifications-7UGT6N4U4C4C2HJLGOPA5P158.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/IOSurface-D76285VDYG3149WB0PKFH4NHW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Metal-6U4MVE3A1XCHKY45503U40TB8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/OpenGLES-7P9E8Z9IQ004NJBX29Z612DEB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/CoreVideo-14L210NVR4VMHR9VNERML9FWP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/QuartzCore-9K95KVOSMG4ATQYCOXEELO4EI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/CoreImage-39B47Y05AGY2RWGQR8306W95P.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/SwiftUICore-74HXVKAC5HLFV4JME14LWF1AZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/UIKit-1H9XXTJEN7LX37NNAWF29XXHA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/WebKit-51U130UUIMVOS48FGJVB9Y2XN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64e /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/SwiftUI-BEW9XYCIP5OV8J0HIMJF044S8.pcm
+
+SwiftGeneratePch normal arm64e Compiling\ bridging\ header (in target 'FontBox' from project 'FontBox')
+
+SwiftDriverJobDiscovery normal arm64e Compiling bridging header (in target 'FontBox' from project 'FontBox')
+
+SwiftEmitModule normal arm64e Emitting\ module\ for\ FontBox (in target 'FontBox' from project 'FontBox')
+
+EmitSwiftModule normal arm64e (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e Compiling\ FontPackStore.swift,\ RootView.swift,\ LibraryView.swift,\ PackDetailView.swift,\ TargetsView.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontPackStore.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/RootView.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/LibraryView.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/PackDetailView.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/TargetsView.swift (in target 'FontBox' from project 'FontBox')
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontPackStore.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Views/RootView.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Views/LibraryView.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Views/PackDetailView.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Views/TargetsView.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e Compiling\ LogConsoleView.swift,\ RemoteProfileUpdater.swift,\ SceneResume.swift,\ RespringView.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/LogConsoleView.swift /Users/runner/work/FontBox/FontBox/Vendor/lara-core/RemoteProfileUpdater.swift /Users/runner/work/FontBox/FontBox/Vendor/lara-core/SceneResume.swift /Users/runner/work/FontBox/FontBox/Vendor/lara-core/RespringView.swift /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'FontBox' from project 'FontBox')
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Views/LogConsoleView.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/Vendor/lara-core/RemoteProfileUpdater.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/Vendor/lara-core/SceneResume.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/Vendor/lara-core/RespringView.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftCompile normal arm64e /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+
+SwiftDriverJobDiscovery normal arm64e Emitting module for FontBox (in target 'FontBox' from project 'FontBox')
+
+SwiftDriver\ Compilation\ Requirements FontBox normal arm64e com.apple.xcode.tools.swift.compiler (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FontBox -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64e-apple-ios26.0 -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/BuildProductsPath/Debug-iphoneos -F /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/BuildProductsPath/Debug-iphoneos -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/BuildProductsPath/Debug-iphoneos/include -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core/kexploit -Xcc -IVendor/lara-core/kexploit -Xcc -IVendor/lara-core/kexploit/TaskRop -Xcc -IVendor/lara-core/kexploit/pe -Xcc -IVendor/lara-core/kexploit/terminus_runtime -Xcc -IVendor/lara-core/kexploit/terminus_templates -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core/headers -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core/lib/choma -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources-normal/arm64e -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources/arm64e -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox-Swift.h -import-objc-header /Users/runner/work/FontBox/FontBox/FontBox/FontBox-Bridging-Header.h -working-directory /Users/runner/work/FontBox/FontBox -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64e Compiling LogConsoleView.swift, RemoteProfileUpdater.swift, SceneResume.swift, RespringView.swift, GeneratedAssetSymbols.swift (in target 'FontBox' from project 'FontBox')
+
+SwiftCompile normal arm64e Compiling\ FontBoxApp.swift,\ FontTarget.swift,\ FontInspector.swift,\ FontZipExtractor.swift,\ FontBackend.swift,\ LaraFontBackend.swift /Users/runner/work/FontBox/FontBox/FontBox/FontBoxApp.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontTarget.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontInspector.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontZipExtractor.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontBackend.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift (in target 'FontBox' from project 'FontBox')
+Failed frontend command:
+/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c -primary-file /Users/runner/work/FontBox/FontBox/FontBox/FontBoxApp.swift -primary-file /Users/runner/work/FontBox/FontBox/FontBox/Core/FontTarget.swift -primary-file /Users/runner/work/FontBox/FontBox/FontBox/Core/FontInspector.swift -primary-file /Users/runner/work/FontBox/FontBox/FontBox/Core/FontZipExtractor.swift -primary-file /Users/runner/work/FontBox/FontBox/FontBox/Core/FontBackend.swift -primary-file /Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontPackStore.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/RootView.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/LibraryView.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/PackDetailView.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/TargetsView.swift /Users/runner/work/FontBox/FontBox/FontBox/Views/LogConsoleView.swift /Users/runner/work/FontBox/FontBox/Vendor/lara-core/RemoteProfileUpdater.swift /Users/runner/work/FontBox/FontBox/Vendor/lara-core/SceneResume.swift /Users/runner/work/FontBox/FontBox/Vendor/lara-core/RespringView.swift /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources/GeneratedAssetSymbols.swift -supplementary-output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/supplementaryOutputs-1 -target arm64e-apple-ios26.0 -module-can-import-version DeveloperToolsSupport 23.40.26 23.40.26 -disable-cross-import-overlay-search -swift-module-cross-import WebKit /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Modules/WebKit.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import WebKit /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/System/Library/Frameworks/WebKit.framework/Modules/WebKit.swiftcrossimport/SwiftUI.swiftoverlay -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox-dependencies-1.json -debug-module-path /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox.swiftmodule -enable-objc-interop -stack-check -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -I /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/BuildProductsPath/Debug-iphoneos -F /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/BuildProductsPath/Debug-iphoneos -no-color-diagnostics -Xcc -fno-color-diagnostics -g -debug-info-format\=dwarf -dwarf-version\=5 -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/SwiftExplicitPrecompiledModules -swift-version 5 -Onone -serialize-debugging-options -const-gather-protocols-file /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/FontBox/FontBox -enable-anonymous-context-mangled-names -file-compilation-dir /Users/runner/work/FontBox/FontBox -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/swift-overrides.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/FontBox-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/BuildProductsPath/Debug-iphoneos/include -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core/kexploit -Xcc -IVendor/lara-core/kexploit -Xcc -IVendor/lara-core/kexploit/TaskRop -Xcc -IVendor/lara-core/kexploit/pe -Xcc -IVendor/lara-core/kexploit/terminus_runtime -Xcc -IVendor/lara-core/kexploit/terminus_templates -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core/headers -Xcc -I/Users/runner/work/FontBox/FontBox/Vendor/lara-core/lib/choma -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources-normal/arm64e -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources/arm64e -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources -import-objc-header /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox-primary-Bridging-header.pch -no-auto-bridging-header-chaining -module-name FontBox -frontend-parseable-output -disable-clang-spi -clang-target arm64e-apple-ios26.5 -target-sdk-version 26.5 -target-sdk-name iphoneos26.5 -in-process-plugin-server-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBoxApp.o -o /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontTarget.o -o /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontInspector.o -o /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontZipExtractor.o -o /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBackend.o -o /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/LaraFontBackend.o -index-unit-output-path /FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBoxApp.o -index-unit-output-path /FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontTarget.o -index-unit-output-path /FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontInspector.o -index-unit-output-path /FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontZipExtractor.o -index-unit-output-path /FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBackend.o -index-unit-output-path /FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/LaraFontBackend.o
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/FontBoxApp.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+            sbx_setlogcallback { cstr in
+            ^~~~~~~~~~~~~~~~~~
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+            let r = sbx_escape(0)
+                    ^~~~~~~~~~
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontTarget.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+            sbx_setlogcallback { cstr in
+            ^~~~~~~~~~~~~~~~~~
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+            let r = sbx_escape(0)
+                    ^~~~~~~~~~
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontInspector.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+            sbx_setlogcallback { cstr in
+            ^~~~~~~~~~~~~~~~~~
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+            let r = sbx_escape(0)
+                    ^~~~~~~~~~
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontZipExtractor.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+            sbx_setlogcallback { cstr in
+            ^~~~~~~~~~~~~~~~~~
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+            let r = sbx_escape(0)
+                    ^~~~~~~~~~
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontBackend.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+            sbx_setlogcallback { cstr in
+            ^~~~~~~~~~~~~~~~~~
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+            let r = sbx_escape(0)
+                    ^~~~~~~~~~
+
+SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:218:13: error: cannot find 'sbx_setlogcallback' in scope
+            sbx_setlogcallback { cstr in
+            ^~~~~~~~~~~~~~~~~~
+/Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift:223:21: error: cannot find 'sbx_escape' in scope
+            let r = sbx_escape(0)
+                    ^~~~~~~~~~
+
+SwiftMergeGeneratedHeaders /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources/FontBox-Swift.h /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox-Swift.h (in target 'FontBox' from project 'FontBox')
+    cd /Users/runner/work/FontBox/FontBox
+    builtin-swiftHeaderTool -arch arm64e /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/Objects-normal/arm64e/FontBox-Swift.h -o /Users/runner/Library/Developer/Xcode/DerivedData/FontBox-dhzdryvkbgytcvadwullipvhyahw/Build/Intermediates.noindex/ArchiveIntermediates/FontBox/IntermediateBuildFilesPath/FontBox.build/Debug-iphoneos/FontBox.build/DerivedSources/FontBox-Swift.h
+
+** ARCHIVE FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64e Compiling\ FontBoxApp.swift,\ FontTarget.swift,\ FontInspector.swift,\ FontZipExtractor.swift,\ FontBackend.swift,\ LaraFontBackend.swift /Users/runner/work/FontBox/FontBox/FontBox/FontBoxApp.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontTarget.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontInspector.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontZipExtractor.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/FontBackend.swift /Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift (in target 'FontBox' from project 'FontBox')
+	SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/FontBoxApp.swift (in target 'FontBox' from project 'FontBox')
+	SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontTarget.swift (in target 'FontBox' from project 'FontBox')
+	SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontInspector.swift (in target 'FontBox' from project 'FontBox')
+	SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontZipExtractor.swift (in target 'FontBox' from project 'FontBox')
+	SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/FontBackend.swift (in target 'FontBox' from project 'FontBox')
+	SwiftCompile normal arm64e /Users/runner/work/FontBox/FontBox/FontBox/Core/LaraFontBackend.swift (in target 'FontBox' from project 'FontBox')
+	Archiving project FontBox with scheme FontBox
+(8 failures)
