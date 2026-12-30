@@ -43,4 +43,4 @@ chmod +x scripts/build_ipa.sh
 ```
 脚本会先把仓库里 base64 存的二进制（`.hwx` 模板、`libxpf.dylib`、AppIcon）解码、
 重新生成工程，再以 arm64e 打包并用 ldid 注入 entitlements。产物位于
-`build/FontBox.ipa`。
+`build/FontBox.ipa`。CI 使用 macos-26 runner（部署目标 26.0 需要 Xcode 26 SDK），排队可能较久。
