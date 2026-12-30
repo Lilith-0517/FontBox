@@ -518,5 +518,184 @@
     return { bytes: out, logs, checksumOk: csumOk, glyphCount: glyphs.length };
   }
 
-  global.SFUITool = { convertToSFUI };
+  function buildSFUIFromGlyphs(spec) {
+    const logs = [];
+    const targetUPM = 2048;
+    const srcUPM = spec.srcUPM || 1000;
+    const scale = targetUPM / srcUPM;
+    const isCFF = Boolean(spec.isCFF);
+    const fam = spec.fam || 'CustomLatin';
+    logs.push(`源字体：${fam}（${isCFF ? 'OTF/CFF' : 'TrueType/glyf'}，UPM=${srcUPM}，CoreText 极速提取）`);
+
+    const glyphs = [];
+    const asc = Math.round((spec.ascender || srcUPM * 0.88) * scale);
+    const desc = Math.round((spec.descender || -srcUPM * 0.12) * scale);
+    const lg = Math.round((spec.lineGap || 0) * scale);
+    const xH = Math.round((spec.xHeight || srcUPM * 0.5) * scale);
+    const capH = Math.round((spec.capHeight || srcUPM * 0.72) * scale);
+
+    const ndW = Math.round(targetUPM * 0.5);
+    glyphs.push({
+      contours: [
+        [{ x: 100, y: 0, on: true }, { x: 100, y: asc, on: true }, { x: ndW - 100, y: asc, on: true }, { x: ndW - 100, y: 0, on: true }],
+        [{ x: 180, y: 80, on: true }, { x: ndW - 180, y: 80, on: true }, { x: ndW - 180, y: asc - 80, on: true }, { x: 180, y: asc - 80, on: true }],
+      ],
+      aw: ndW,
+      lsb: 100,
+    });
+
+    const cmapEntries = [];
+    for (const item of (spec.glyphs || [])) {
+      const aw = Math.max(0, Math.round((item.aw || 0) * scale));
+      const contours = pathToContours(item.cmds || [], scale, isCFF);
+      let lsb = 0;
+      if (contours.length > 0 && contours[0].length > 0) {
+        lsb = contours[0][0].x;
+        for (const c of contours) for (const pt of c) if (pt.x < lsb) lsb = pt.x;
+      }
+      const newGid = glyphs.length;
+      glyphs.push({ contours, aw, lsb });
+      for (const cp of (item.cps || [])) {
+        cmapEntries.push({ cp, gid: newGid });
+      }
+    }
+
+    const glyfChunks = [];
+    const locas = [0];
+    let cur = 0;
+    const hmtx = new Uint8Array(glyphs.length * 4);
+    let gxMin = 32767, gyMin = 32767, gxMax = -32768, gyMax = -32768;
+    let advMax = 0, minLSB = 32767, minRSB = 32767, xMaxExt = -32768;
+    let maxPts = 0, maxCnts = 0;
+    const clampI16 = v => Math.max(-32768, Math.min(32767, v));
+
+    for (let gid = 0; gid < glyphs.length; gid++) {
+      const g = glyphs[gid];
+      B.writeU16(hmtx, gid * 4, Math.min(65535, g.aw));
+      B.writeI16(hmtx, gid * 4 + 2, clampI16(g.lsb));
+      if (g.contours.length === 0) {
+        locas.push(cur);
+        continue;
+      }
+      const endPts = [], flags = [], xs = [], ys = [];
+      for (const c of g.contours) {
+        for (const pt of c) {
+          xs.push(clampI16(pt.x)); ys.push(clampI16(pt.y)); flags.push(pt.on ? 1 : 0);
+        }
+        endPts.push(xs.length - 1);
+      }
+      maxPts = Math.max(maxPts, xs.length);
+      maxCnts = Math.max(maxCnts, g.contours.length);
+      const enc = B.encodeSimpleGlyph(endPts, new Uint8Array(0), flags, xs, ys);
+      glyfChunks.push(enc.bytes);
+      cur += enc.bytes.length;
+      locas.push(cur);
+      const [x1, y1, x2, y2] = enc.bbox;
+      gxMin = Math.min(gxMin, x1); gyMin = Math.min(gyMin, y1);
+      gxMax = Math.max(gxMax, x2); gyMax = Math.max(gyMax, y2);
+      advMax = Math.max(advMax, g.aw);
+      minLSB = Math.min(minLSB, x1);
+      const gw = x2 - x1;
+      minRSB = Math.min(minRSB, g.aw - x1 - gw);
+      xMaxExt = Math.max(xMaxExt, x1 + gw);
+    }
+
+    if (gxMin > gxMax) { gxMin = 0; gyMin = 0; gxMax = ndW; gyMax = asc; minLSB = 0; minRSB = 0; xMaxExt = ndW; }
+
+    const glyf = B.concatBytes(glyfChunks);
+    const loca = new Uint8Array((glyphs.length + 1) * 4);
+    for (let i = 0; i <= glyphs.length; i++) B.writeU32(loca, i * 4, locas[i]);
+
+    const hhea = new Uint8Array(36);
+    B.writeU32(hhea, 0, 0x00010000);
+    B.writeI16(hhea, 4, clampI16(asc)); B.writeI16(hhea, 6, clampI16(desc)); B.writeI16(hhea, 8, clampI16(lg));
+    B.writeU16(hhea, 10, Math.min(65535, advMax));
+    B.writeI16(hhea, 12, clampI16(minLSB)); B.writeI16(hhea, 14, clampI16(minRSB)); B.writeI16(hhea, 16, clampI16(xMaxExt));
+    B.writeI16(hhea, 18, 1); B.writeU16(hhea, 34, glyphs.length);
+
+    const maxp = new Uint8Array(32);
+    B.writeU32(maxp, 0, 0x00010000);
+    B.writeU16(maxp, 4, glyphs.length);
+    B.writeU16(maxp, 6, maxPts);
+    B.writeU16(maxp, 8, maxCnts);
+    B.writeU16(maxp, 14, 2);
+
+    const head = new Uint8Array(54);
+    B.writeU32(head, 0, 0x00010000);
+    B.writeU32(head, 4, 0x00010000);
+    B.writeU32(head, 12, 0x5F0F3CF5);
+    B.writeU16(head, 16, 0x000B);
+    B.writeU16(head, 18, targetUPM);
+    B.writeU32(head, 24, 0xE4000000); B.writeU32(head, 32, 0xE4000000);
+    B.writeI16(head, 36, clampI16(gxMin)); B.writeI16(head, 38, clampI16(gyMin));
+    B.writeI16(head, 40, clampI16(gxMax)); B.writeI16(head, 42, clampI16(gyMax));
+    B.writeU16(head, 46, 8); B.writeI16(head, 48, 2); B.writeI16(head, 50, 1);
+
+    const post = new Uint8Array(32);
+    B.writeU32(post, 0, 0x00030000);
+    B.writeI16(post, 8, -Math.round(targetUPM * 0.1));
+    B.writeI16(post, 10, Math.round(targetUPM * 0.05));
+
+    const os2 = new Uint8Array(96);
+    B.writeU16(os2, 0, 4);
+    const avgW = Math.round(glyphs.slice(1).reduce((a, g) => a + g.aw, 0) / Math.max(1, glyphs.length - 1));
+    B.writeI16(os2, 2, clampI16(avgW));
+    B.writeU16(os2, 4, 400); B.writeU16(os2, 6, 5);
+    B.writeI16(os2, 10, Math.round(targetUPM * 0.65)); B.writeI16(os2, 12, Math.round(targetUPM * 0.6));
+    B.writeI16(os2, 16, Math.round(targetUPM * 0.075));
+    B.writeI16(os2, 18, Math.round(targetUPM * 0.65)); B.writeI16(os2, 20, Math.round(targetUPM * 0.6));
+    B.writeI16(os2, 24, Math.round(targetUPM * 0.35));
+    B.writeI16(os2, 26, Math.round(targetUPM * 0.05)); B.writeI16(os2, 28, Math.round(xH * 0.5));
+    B.writeU32(os2, 42, 3);
+    B.writeTag(os2, 58, 'APPL');
+    B.writeU16(os2, 62, 0x00C0);
+    cmapEntries.sort((a, b) => a.cp - b.cp);
+    B.writeU16(os2, 64, cmapEntries[0] ? cmapEntries[0].cp : 0x20);
+    B.writeU16(os2, 66, cmapEntries[cmapEntries.length - 1] ? cmapEntries[cmapEntries.length - 1].cp : 0x7E);
+    B.writeI16(os2, 68, clampI16(asc)); B.writeI16(os2, 70, clampI16(desc)); B.writeI16(os2, 72, clampI16(lg));
+    B.writeU16(os2, 74, Math.max(0, gyMax)); B.writeU16(os2, 76, Math.max(0, -gyMin));
+    B.writeU32(os2, 78, 1);
+    B.writeI16(os2, 86, clampI16(xH)); B.writeI16(os2, 88, clampI16(capH));
+    B.writeU16(os2, 92, 0x20);
+
+    const cmap = buildCmapFmt4(cmapEntries);
+    const { fvar, name } = buildSFUIFvarAndName();
+
+    const tableList = [
+      ['OS/2', os2], ['cmap', cmap], ['fvar', fvar], ['glyf', glyf], ['head', head],
+      ['hhea', hhea], ['hmtx', hmtx], ['loca', loca], ['maxp', maxp],
+      ['name', name], ['post', post],
+    ];
+    const nt = tableList.length;
+    const bs = B.binSearchParams(nt, 16);
+    let total = B.pad4Len(12 + nt * 16);
+    const placed = [];
+    for (const [tag, td] of tableList) {
+      placed.push({ tag, td, off: total, csum: B.calcChecksum(td) });
+      total = B.pad4Len(total + td.length);
+    }
+    const out = new Uint8Array(total);
+    B.writeU32(out, 0, 0x00010000);
+    B.writeU16(out, 4, nt); B.writeU16(out, 6, bs.sr); B.writeU16(out, 8, bs.es); B.writeU16(out, 10, bs.rs);
+    let headOff = 0;
+    for (let i = 0; i < nt; i++) {
+      const p = placed[i];
+      if (p.tag === 'head') headOff = p.off;
+      const eo = 12 + i * 16;
+      B.writeTag(out, eo, p.tag); B.writeU32(out, eo + 4, p.csum);
+      B.writeU32(out, eo + 8, p.off); B.writeU32(out, eo + 12, p.td.length);
+      out.set(p.td, p.off);
+    }
+    const adj = (0xB1B0AFBA - B.calcChecksum(out)) >>> 0;
+    B.writeU32(out, headOff + 8, adj);
+
+    const csumOk = B.calcChecksum(out) === 0xB1B0AFBA;
+    logs.push(`已精简保留 ${cmapEntries.length} 个英数符号（共 ${glyphs.length} 个 TrueType 字形，UPM=2048）`);
+    logs.push(`已写入 fvar（4 轴 / 46 个 .SFUI-* 字重实例）与 System Font 名称表`);
+    logs.push(`输出体积：${(out.length / 1024).toFixed(1)} KB`);
+    logs.push(`整文件校验和：${csumOk ? '通过 (0xb1b0afba)' : '异常'}`);
+    return { bytes: out, logs, checksumOk: csumOk, glyphCount: glyphs.length };
+  }
+
+  global.SFUITool = { convertToSFUI, buildSFUIFromGlyphs };
 })(typeof window !== 'undefined' ? window : globalThis);

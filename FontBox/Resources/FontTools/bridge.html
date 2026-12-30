@@ -48,6 +48,16 @@
     }
   }
 
+  function safeCall(fn) {
+    try {
+      return fn();
+    } catch (err) {
+      const msg = (err && err.message) ? String(err.message) : String(err);
+      const stack = (err && err.stack) ? String(err.stack).split("\n").slice(0, 4).join(" | ") : "";
+      return { __fbError: msg, __fbStack: stack };
+    }
+  }
+
   window.FB = {
     ping: function () {
       return {
@@ -61,10 +71,12 @@
     },
     inCreate: function (id) { inputs.set(id, []); return true; },
     inAppend: function (id, b64) {
-      const list = inputs.get(id);
-      if (!list) throw new Error("missing input " + id);
-      list.push(b64ToBytes(b64));
-      return true;
+      return safeCall(() => {
+        const list = inputs.get(id);
+        if (!list) throw new Error("missing input " + id);
+        list.push(b64ToBytes(b64));
+        return true;
+      });
     },
     inBytes: function (id) {
       const list = inputs.get(id);
@@ -78,86 +90,107 @@
     },
     inFree: function (id) { inputs.delete(id); return true; },
     outChunk: function (id, offset, len) {
-      const bytes = outputs.get(id);
-      if (!bytes) throw new Error("missing output " + id);
-      const end = Math.min(bytes.length, offset + len);
-      return bytesToB64(bytes, offset, end);
+      return safeCall(() => {
+        const bytes = outputs.get(id);
+        if (!bytes) throw new Error("missing output " + id);
+        const end = Math.min(bytes.length, offset + len);
+        return bytesToB64(bytes, offset, end);
+      });
     },
     outFree: function (id) { outputs.delete(id); return true; },
 
     ifontConvert: function (items, opts) {
-      const srcFiles = items.map(it => {
-        const u8 = window.FB.inBytes(it.id);
-        return { name: it.name, buffer: u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) };
+      return safeCall(() => {
+        const srcFiles = items.map(it => {
+          const u8 = window.FB.inBytes(it.id);
+          return { name: it.name, buffer: u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) };
+        });
+        const res = window.iFontEngine.convert({
+          srcFiles,
+          mode: opts.mode || "single",
+          compatLayer: opts.compatLayer || "ios18",
+          outputFormat: opts.outputFormat || "ttc",
+          outputTemplate: opts.outputTemplate || "${fontName}UI",
+          offsets: {
+            weightOffset: opts.weightOffset || 0,
+            sizeOffset: opts.sizeOffset || 0,
+            lineHeightOffset: opts.lineHeightOffset || 0
+          }
+        }, function (level, text) {
+          emitLog("[iFont] " + text);
+        });
+        return {
+          files: res.outputs.map(o => {
+            const st = storeOutput(o.bytes);
+            return { name: o.name, id: st.id, length: st.length };
+          }),
+          metrics: res.metrics || null
+        };
       });
-      const res = window.iFontEngine.convert({
-        srcFiles,
-        mode: opts.mode || "single",
-        compatLayer: opts.compatLayer || "ios18",
-        outputFormat: opts.outputFormat || "ttc",
-        outputTemplate: opts.outputTemplate || "${fontName}UI",
-        offsets: {
-          weightOffset: opts.weightOffset || 0,
-          sizeOffset: opts.sizeOffset || 0,
-          lineHeightOffset: opts.lineHeightOffset || 0
-        }
-      }, function (level, text) {
-        emitLog("[iFont] " + text);
-      });
-      return {
-        files: res.outputs.map(o => {
-          const st = storeOutput(o.bytes);
-          return { name: o.name, id: st.id, length: st.length };
-        }),
-        metrics: res.metrics || null
-      };
     },
 
     inspectPingFang: function (inId) {
-      return window.PingFangTool.inspectPingFang(window.FB.inBytes(inId));
+      return safeCall(() => window.PingFangTool.inspectPingFang(window.FB.inBytes(inId)));
     },
     processPingFang: function (inId, opts) {
-      const res = window.PingFangTool.processPingFang(window.FB.inBytes(inId), {
-        scaleUPM: Boolean(opts.scaleUPM),
-        alignMode: opts.alignMode || "cn",
-        widthMode: opts.widthMode || "mid"
+      return safeCall(() => {
+        const res = window.PingFangTool.processPingFang(window.FB.inBytes(inId), {
+          scaleUPM: Boolean(opts.scaleUPM),
+          alignMode: opts.alignMode || "cn",
+          widthMode: opts.widthMode || "mid"
+        });
+        (res.logs || []).forEach(l => emitLog("[PingFang] " + l));
+        const st = storeOutput(res.bytes);
+        return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
       });
-      (res.logs || []).forEach(l => emitLog("[PingFang] " + l));
-      const st = storeOutput(res.bytes);
-      return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+    },
+
+    buildSFUIFromGlyphs: function (spec) {
+      return safeCall(() => {
+        const res = window.SFUITool.buildSFUIFromGlyphs(spec);
+        (res.logs || []).forEach(l => emitLog("[SFUI] " + l));
+        const st = storeOutput(res.bytes);
+        return { id: st.id, length: st.length, logs: res.logs || [] };
+      });
     },
 
     generateSFUI: function (inId) {
-      const res = window.SFUITool.convertToSFUI(window.FB.inBytes(inId));
-      (res.logs || []).forEach(l => emitLog("[SFUI] " + l));
-      const st = storeOutput(res.bytes);
-      return { id: st.id, length: st.length, logs: res.logs || [] };
+      return safeCall(() => {
+        const res = window.SFUITool.convertToSFUI(window.FB.inBytes(inId));
+        (res.logs || []).forEach(l => emitLog("[SFUI] " + l));
+        const st = storeOutput(res.bytes);
+        return { id: st.id, length: st.length, logs: res.logs || [] };
+      });
     },
 
     inspectADT: function (inId) {
-      return window.ADTNumericTool.inspectADT(window.FB.inBytes(inId));
+      return safeCall(() => window.ADTNumericTool.inspectADT(window.FB.inBytes(inId)));
     },
     patchADT: function (appleId, sfuiId) {
-      const res = window.ADTNumericTool.patchADTNumeric(
-        window.FB.inBytes(appleId),
-        window.FB.inBytes(sfuiId)
-      );
-      (res.logs || []).forEach(l => emitLog("[ADT] " + l));
-      const st = storeOutput(res.bytes);
-      return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+      return safeCall(() => {
+        const res = window.ADTNumericTool.patchADTNumeric(
+          window.FB.inBytes(appleId),
+          window.FB.inBytes(sfuiId)
+        );
+        (res.logs || []).forEach(l => emitLog("[ADT] " + l));
+        const st = storeOutput(res.bytes);
+        return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+      });
     },
 
     inspectStatusBar: function (inId) {
-      return window.StatusBarTool.inspectStatusBar(window.FB.inBytes(inId));
+      return safeCall(() => window.StatusBarTool.inspectStatusBar(window.FB.inBytes(inId)));
     },
     patchStatusBar: function (appleId, sfuiId) {
-      const res = window.StatusBarTool.patchStatusBar(
-        window.FB.inBytes(appleId),
-        window.FB.inBytes(sfuiId)
-      );
-      (res.logs || []).forEach(l => emitLog("[Battery] " + l));
-      const st = storeOutput(res.bytes);
-      return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+      return safeCall(() => {
+        const res = window.StatusBarTool.patchStatusBar(
+          window.FB.inBytes(appleId),
+          window.FB.inBytes(sfuiId)
+        );
+        (res.logs || []).forEach(l => emitLog("[Battery] " + l));
+        const st = storeOutput(res.bytes);
+        return { id: st.id, length: st.length, checksumOk: Boolean(res.checksumOk), logs: res.logs || [] };
+      });
     }
   };
 })();

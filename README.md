@@ -9,7 +9,7 @@
 从 **选 1 个源字体 → 一键生成四件套并入库 → 首页一键应用 → 清理缓存并重载界面**，全程在手机端离线完成。
 
 > **测试设备**：`iPhone 17 Pro (iPhone18,1) / iOS 27 (24B156)`（`v1.3.0` 真机实测通过）  
-> **最新安装包**：前往 [Releases](https://github.com/Lilith-0517/FontBox/releases/latest) 下载 `FontBox-v1.3.0.ipa`
+> **最新安装包**：前往 [Releases](https://github.com/Lilith-0517/FontBox/releases/latest) 下载 `FontBox-v1.3.1.ipa`
 
 ---
 
@@ -81,6 +81,7 @@
 
 ## 版本记录
 
+- **`V1.3.1 (build 6)`** — 将 `SFUI.ttf` 抽轮廓改为原生 CoreText（仅读取约 220 个英数符号），解决 39 MB+ 大体积中文字体在 `WKWebView` 内因 `opentype.js` 整库解包引发的内存异常；同步为 `bridge.html` 补齐 `try/catch` 真实 JS 异常与调用栈透传，并将输入缓冲改为同步释放。
 - **`V1.3.0 (build 5)`** — 新增离线 **「工坊」** Tab（完整整合 `iFont` 与 `ios27-font-guide`）；修复左上角标题圆形玻璃裁切、右上角双层嵌套玻璃、详情页 `09:41` 数字重叠及底栏图标显示为「格式」文字的问题。已真机验证通过。
 - **`V1.2.0 (build 4)`** — 极简主义画廊风 UI 重构 + 原生 iOS 26/27 Liquid Glass；首页方案卡片收紧间距并新增直达「应用」按钮；发布 IPA 命名统一带上版本号（`FontBox-vX.Y.Z.ipa`）。
 - **`V1.1.1 (build 3)`** — 清理主屏标签缓存前先执行 `sbx_escape` 逃逸沙盒，补充逐项删除日志与显式报错（[#2](https://github.com/Lilith-0517/FontBox/issues/2)）。

@@ -7,6 +7,8 @@
 //
 
 import Foundation
+import CoreText
+import CoreGraphics
 import WebKit
 
 enum IFontWeightMode: String, CaseIterable, Identifiable {
@@ -163,11 +165,18 @@ final class FontToolBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandl
 
     private func eval(_ script: String, args: [String: Any] = [:]) async throws -> Any? {
         let wv = try await ensureReady()
+        let result: Any?
         do {
-            return try await wv.callAsyncJavaScript(script, arguments: args, in: nil, contentWorld: .page)
+            result = try await wv.callAsyncJavaScript(script, arguments: args, in: nil, contentWorld: .page)
         } catch {
             throw FontToolError.jsFailure(error.localizedDescription)
         }
+        if let dict = result as? [String: Any], let errMsg = dict["__fbError"] as? String {
+            let stack = dict["__fbStack"] as? String ?? ""
+            let detail = stack.isEmpty ? errMsg : "\(errMsg) [\(stack)]"
+            throw FontToolError.jsFailure(detail)
+        }
+        return result
     }
 
     private func uploadFile(_ url: URL, id: String) async throws {
@@ -233,10 +242,6 @@ final class FontToolBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandl
             uploadedIDs.append(id)
             items.append(["id": id, "name": src.name])
         }
-        defer {
-            let ids = uploadedIDs
-            Task { for id in ids { await self.freeInput(id) } }
-        }
 
         let opts: [String: Any] = [
             "mode": mode.rawValue,
@@ -247,7 +252,15 @@ final class FontToolBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandl
             "sizeOffset": sizeOffset,
             "lineHeightOffset": lineHeightOffset,
         ]
-        guard let dict = try await eval("return window.FB.ifontConvert(items, opts);", args: ["items": items, "opts": opts]) as? [String: Any],
+        let rawResult: Any?
+        do {
+            rawResult = try await eval("return window.FB.ifontConvert(items, opts);", args: ["items": items, "opts": opts])
+        } catch {
+            for id in uploadedIDs { await freeInput(id) }
+            throw error
+        }
+        for id in uploadedIDs { await freeInput(id) }
+        guard let dict = rawResult as? [String: Any],
               let files = dict["files"] as? [[String: Any]] else {
             throw FontToolError.invalidResponse
         }
@@ -267,8 +280,15 @@ final class FontToolBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandl
     func inspectPingFang(url: URL) async throws -> PingFangInspectInfo {
         let id = "pf_in_\(UUID().uuidString.prefix(6))"
         try await uploadFile(url, id: id)
-        defer { Task { await self.freeInput(id) } }
-        guard let d = try await eval("return window.FB.inspectPingFang(id);", args: ["id": id]) as? [String: Any] else {
+        let raw: Any?
+        do {
+            raw = try await eval("return window.FB.inspectPingFang(id);", args: ["id": id])
+        } catch {
+            await freeInput(id)
+            throw error
+        }
+        await freeInput(id)
+        guard let d = raw as? [String: Any] else {
             throw FontToolError.invalidResponse
         }
         return PingFangInspectInfo(
@@ -293,13 +313,20 @@ final class FontToolBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandl
         defer { logHandler = nil }
         let id = "pf_\(UUID().uuidString.prefix(6))"
         try await uploadFile(url, id: id)
-        defer { Task { await self.freeInput(id) } }
         let opts: [String: Any] = [
             "scaleUPM": scaleUPM,
             "alignMode": alignMode.rawValue,
             "widthMode": widthMode.rawValue,
         ]
-        guard let d = try await eval("return window.FB.processPingFang(id, opts);", args: ["id": id, "opts": opts]) as? [String: Any],
+        let raw: Any?
+        do {
+            raw = try await eval("return window.FB.processPingFang(id, opts);", args: ["id": id, "opts": opts])
+        } catch {
+            await freeInput(id)
+            throw error
+        }
+        await freeInput(id)
+        guard let d = raw as? [String: Any],
               let outId = d["id"] as? String,
               let len = (d["length"] as? NSNumber)?.intValue else {
             throw FontToolError.invalidResponse
@@ -310,15 +337,140 @@ final class FontToolBridge: NSObject, WKNavigationDelegate, WKScriptMessageHandl
     func generateSFUI(sourceURL: URL, log: @escaping (String) -> Void) async throws -> ToolFileResult {
         logHandler = log
         defer { logHandler = nil }
-        let id = "sfui_\(UUID().uuidString.prefix(6))"
-        try await uploadFile(sourceURL, id: id)
-        defer { Task { await self.freeInput(id) } }
-        guard let d = try await eval("return window.FB.generateSFUI(id);", args: ["id": id]) as? [String: Any],
+        // Extract only the ~220 Latin/ASCII/symbol glyphs natively via CoreText
+        // so large 30-100 MB CJK fonts never blow up WKWebView heap memory.
+        let spec = try Self.extractSFUIGlyphsViaCoreText(sourceURL: sourceURL)
+        guard let d = try await eval("return window.FB.buildSFUIFromGlyphs(spec);", args: ["spec": spec]) as? [String: Any],
               let outId = d["id"] as? String,
               let len = (d["length"] as? NSNumber)?.intValue else {
             throw FontToolError.invalidResponse
         }
         return try await downloadOutput(id: outId, length: len, fileName: "SFUI.ttf")
+    }
+
+    private nonisolated static let sfuiTargetCodePoints: [Int] = {
+        var set = Set<Int>()
+        for c in 0x0020...0x007E { set.insert(c) }
+        for c in 0x00A0...0x00FF { set.insert(c) }
+        let extra = "–—‘’‚“”„•…·†‡‰‹›€™−×÷±≈≠≤≥∞√°′″℃℉¥€£¢₹₩←→↑↓↔✓✗★☆♡♥●○■□▲△"
+        for scalar in extra.unicodeScalars where scalar.value <= 0xFFFF {
+            set.insert(Int(scalar.value))
+        }
+        return set.sorted()
+    }()
+
+    private nonisolated static func detectIsCFF(url: URL) -> Bool {
+        guard let fh = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? fh.close() }
+        guard let header = try? fh.read(upToCount: 16), header.count >= 12 else { return false }
+        let sig = header.withUnsafeBytes { raw -> UInt32 in
+            raw.loadUnaligned(fromByteOffset: 0, as: UInt32.self).bigEndian
+        }
+        if sig == 0x4F54544F { return true } // 'OTTO'
+        if sig == 0x74746366 { // 'ttcf'
+            let firstOff = header.withUnsafeBytes { raw -> UInt32 in
+                raw.loadUnaligned(fromByteOffset: 12, as: UInt32.self).bigEndian
+            }
+            if (try? fh.seek(toOffset: UInt64(firstOff))) != nil,
+               let sub = try? fh.read(upToCount: 4), sub.count == 4 {
+                let subSig = sub.withUnsafeBytes { raw -> UInt32 in
+                    raw.loadUnaligned(fromByteOffset: 0, as: UInt32.self).bigEndian
+                }
+                return subSig == 0x4F54544F
+            }
+        }
+        return false
+    }
+
+    private nonisolated static func extractSFUIGlyphsViaCoreText(sourceURL: URL) throws -> [String: Any] {
+        guard let descriptors = CTFontManagerCreateFontDescriptorsFromURL(sourceURL as CFURL) as? [CTFontDescriptor],
+              let first = descriptors.first else {
+            throw FontToolError.jsFailure("CoreText 无法解析字体文件：\(sourceURL.lastPathComponent)")
+        }
+        let isCFF = detectIsCFF(url: sourceURL)
+        // Instantiate at native UPM so coordinates stay in exact font design units.
+        let probeFont = CTFontCreateWithFontDescriptor(first, 1000, nil)
+        let unitsPerEm = Double(CTFontGetUnitsPerEm(probeFont))
+        guard unitsPerEm > 0 else {
+            throw FontToolError.jsFailure("源字体 UPM 无效")
+        }
+        let ctFont = CTFontCreateWithFontDescriptor(first, CGFloat(unitsPerEm), nil)
+        let fam = (CTFontCopyFamilyName(ctFont) as String?) ?? sourceURL.deletingPathExtension().lastPathComponent
+        let asc = Double(CTFontGetAscent(ctFont))
+        let desc = -Double(CTFontGetDescent(ctFont))
+        let leading = Double(CTFontGetLeading(ctFont))
+        let xH = Double(CTFontGetXHeight(ctFont))
+        let capH = Double(CTFontGetCapHeight(ctFont))
+
+        var glyphOrder: [CGGlyph] = []
+        var glyphToCPs: [CGGlyph: [Int]] = [:]
+        var glyphAdvances: [CGGlyph: Double] = [:]
+
+        for cp in sfuiTargetCodePoints {
+            var ch = UniChar(cp)
+            var gid: CGGlyph = 0
+            guard CTFontGetGlyphsForCharacters(ctFont, &ch, &gid, 1), gid != 0 else { continue }
+            if glyphToCPs[gid] == nil {
+                glyphOrder.append(gid)
+                glyphToCPs[gid] = [cp]
+                var adv = CGSize.zero
+                CTFontGetAdvancesForGlyphs(ctFont, .horizontal, &gid, &adv, 1)
+                glyphAdvances[gid] = Double(adv.width)
+            } else {
+                glyphToCPs[gid]?.append(cp)
+            }
+        }
+
+        var glyphPayloads: [[String: Any]] = []
+        glyphPayloads.reserveCapacity(glyphOrder.count)
+        for gid in glyphOrder {
+            var cmds: [[String: Any]] = []
+            if let path = CTFontCreatePathForGlyph(ctFont, gid, nil) {
+                path.applyWithBlock { elementPtr in
+                    let el = elementPtr.pointee
+                    switch el.type {
+                    case .moveToPoint:
+                        let p = el.points[0]
+                        cmds.append(["type": "M", "x": Double(p.x), "y": Double(p.y)])
+                    case .addLineToPoint:
+                        let p = el.points[0]
+                        cmds.append(["type": "L", "x": Double(p.x), "y": Double(p.y)])
+                    case .addQuadCurveToPoint:
+                        let c = el.points[0], p = el.points[1]
+                        cmds.append(["type": "Q", "x1": Double(c.x), "y1": Double(c.y), "x": Double(p.x), "y": Double(p.y)])
+                    case .addCurveToPoint:
+                        let c1 = el.points[0], c2 = el.points[1], p = el.points[2]
+                        cmds.append([
+                            "type": "C",
+                            "x1": Double(c1.x), "y1": Double(c1.y),
+                            "x2": Double(c2.x), "y2": Double(c2.y),
+                            "x": Double(p.x), "y": Double(p.y),
+                        ])
+                    case .closeSubpath:
+                        cmds.append(["type": "Z"])
+                    @unknown default:
+                        break
+                    }
+                }
+            }
+            glyphPayloads.append([
+                "cps": glyphToCPs[gid] ?? [],
+                "aw": glyphAdvances[gid] ?? 0,
+                "cmds": cmds,
+            ])
+        }
+
+        return [
+            "fam": fam,
+            "isCFF": isCFF,
+            "srcUPM": unitsPerEm,
+            "ascender": asc,
+            "descender": desc,
+            "lineGap": leading,
+            "xHeight": xH,
+            "capHeight": capH,
+            "glyphs": glyphPayloads,
+        ]
     }
 
     func patchADTNumeric(appleURL: URL, sfuiURL: URL, log: @escaping (String) -> Void) async throws -> ToolFileResult {
