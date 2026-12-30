@@ -161,7 +161,7 @@ final class LaraFontBackend: FontBackendProtocol {
             while offset < size {
                 let want = min(chunk, size - offset)
                 var buf = [UInt8](repeating: 0, count: Int(want))
-                let got = path.withCString { vfs_read($0, &buf, Int(want), Int(offset)) }
+                let got = path.withCString { vfs_read($0, &buf, Int(want), offset) }
                 guard got > 0 else { break }
                 data.append(buf, count: Int(got))
                 offset += got
